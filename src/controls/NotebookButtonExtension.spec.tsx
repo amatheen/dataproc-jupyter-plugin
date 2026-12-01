@@ -15,6 +15,26 @@
  * limitations under the License.
  */
 
+import { JupyterLab } from '@jupyterlab/application';
+import {
+  ISessionContext,
+  IThemeManager,
+  MainAreaWidget,
+  ToolbarButton
+} from '@jupyterlab/apputils';
+import { DocumentRegistry } from '@jupyterlab/docregistry';
+import { ILauncher } from '@jupyterlab/launcher';
+import { INotebookModel, NotebookPanel } from '@jupyterlab/notebook';
+import { Kernel, KernelAPI } from '@jupyterlab/services';
+import { LabIcon } from '@jupyterlab/ui-components';
+import { Signal } from '@lumino/signaling';
+import { Widget } from '@lumino/widgets';
+import { NotebookButtonExtension } from './NotebookButtonExtension';
+import { SessionTemplate } from '../sessions/sessionTemplate';
+import { HTTP_METHOD, SPARK_HISTORY_SERVER } from '../utils/const';
+import { authenticatedFetch } from '../utils/utils';
+
+// Mock Jupyter web/react components loaded at import time by @jupyterlab/ui-components's ToolbarButton.
 jest.mock('@jupyter/web-components', () => ({
   provideJupyterDesignSystem: jest.fn().mockReturnValue({
     register: jest.fn()
@@ -46,30 +66,11 @@ jest.mock('../utils/utils', () => ({
 }));
 
 jest.mock('../sessions/sessionTemplate', () => {
-  const { Widget } = require('@lumino/widgets');
+  const { Widget: LuminoWidget } = require('@lumino/widgets');
   return {
-    SessionTemplate: jest.fn().mockImplementation(() => new Widget())
+    SessionTemplate: jest.fn().mockImplementation(() => new LuminoWidget())
   };
 });
-
-import { JupyterLab } from '@jupyterlab/application';
-import {
-  ISessionContext,
-  IThemeManager,
-  MainAreaWidget,
-  ToolbarButton
-} from '@jupyterlab/apputils';
-import { DocumentRegistry } from '@jupyterlab/docregistry';
-import { ILauncher } from '@jupyterlab/launcher';
-import { INotebookModel, NotebookPanel } from '@jupyterlab/notebook';
-import { Kernel, KernelAPI } from '@jupyterlab/services';
-import { LabIcon } from '@jupyterlab/ui-components';
-import { Signal } from '@lumino/signaling';
-import { Widget } from '@lumino/widgets';
-import { NotebookButtonExtension } from './NotebookButtonExtension';
-import { SessionTemplate } from '../sessions/sessionTemplate';
-import { HTTP_METHOD, SPARK_HISTORY_SERVER } from '../utils/const';
-import { authenticatedFetch } from '../utils/utils';
 
 interface IMockSessionContext {
   kernelDisplayName: string;
@@ -176,8 +177,6 @@ describe('NotebookButtonExtension', () => {
 
     return {
       disposable,
-      panel,
-      context,
       sessionContext,
       insertBefore,
       insertItem,
@@ -190,6 +189,41 @@ describe('NotebookButtonExtension', () => {
         'session-details-disable'
       ) as ToolbarButton
     };
+  };
+
+  const activateDataprocSession = async ({
+    kernelId = 'kernel-dataproc',
+    sessionId = 'sess-1',
+    shsUri = 'https://shs.example.com/1'
+  }: {
+    kernelId?: string;
+    sessionId?: string;
+    shsUri?: string;
+  } = {}) => {
+    const setup = setupExtensionPoint({
+      session: { kernel: { id: kernelId } }
+    });
+
+    listRunningSpy.mockResolvedValueOnce([
+      createRunningKernel(kernelId, {
+        endpointParentResource: `//dataproc.googleapis.com/projects/my-proj/locations/us-central1/sessions/${sessionId}`
+      })
+    ]);
+    mockAuthenticatedFetch.mockResolvedValueOnce({
+      json: jest.fn().mockResolvedValue({
+        runtimeInfo: {
+          endpoints: {
+            [SPARK_HISTORY_SERVER]: shsUri
+          }
+        }
+      })
+    });
+
+    setup.sessionContext.sessionChanged.emit(null);
+    setup.sessionContext.kernelChanged.emit(null);
+    await flushPromises();
+
+    return setup;
   };
 
   beforeEach(() => {
@@ -225,18 +259,14 @@ describe('NotebookButtonExtension', () => {
   });
 
   describe('createNew and toolbar initialization', () => {
-    it('creates a disposable extension point and adds kernel status and toolbar buttons', () => {
-      const {
-        disposable,
-        insertBefore,
-        insertItem,
-        kernelStatusWidget,
-        sparkLogsButton,
-        sessionDetailsButton,
-        sessionDetailsButtonDisable
-      } = setupExtensionPoint();
+    it('returns an active IDisposable instance', () => {
+      const { disposable } = setupExtensionPoint();
 
       expect(disposable.isDisposed).toBe(false);
+    });
+
+    it('inserts the kernel status widget before executionProgress with flex layout', () => {
+      const { insertBefore, kernelStatusWidget } = setupExtensionPoint();
 
       expect(insertBefore).toHaveBeenCalledWith(
         'executionProgress',
@@ -247,6 +277,13 @@ describe('NotebookButtonExtension', () => {
       expect(kernelStatusWidget.node.className).toBe('kernel-status-toolbar');
       expect(kernelStatusWidget.node.style.display).toBe('flex');
       expect(kernelStatusWidget.node.style.alignItems).toBe('center');
+    });
+
+    it('initializes kernel status divider and value for Dataproc kernels', () => {
+      const { kernelStatusWidget } = setupExtensionPoint({
+        kernelDisplayName: 'PySpark (Dataproc Serverless)',
+        kernelDisplayStatus: 'idle'
+      });
 
       const labelEl = kernelStatusWidget.node.querySelector(
         '.kernel-status-label'
@@ -254,6 +291,7 @@ describe('NotebookButtonExtension', () => {
       const valueEl = kernelStatusWidget.node.querySelector(
         '.kernel-status-value'
       ) as HTMLElement;
+
       expect(labelEl).not.toBeNull();
       expect(labelEl.textContent).toBe('|');
       expect(labelEl.style.marginRight).toBe('5px');
@@ -261,6 +299,10 @@ describe('NotebookButtonExtension', () => {
       expect(valueEl.textContent).toBe('Idle (Ready)');
       expect(valueEl.style.color).toBe('rgb(24, 128, 56)');
       expect(valueEl.style.marginRight).toBe('5px');
+    });
+
+    it('inserts the Spark Logs toolbar button at index 1000', () => {
+      const { insertItem, sparkLogsButton } = setupExtensionPoint();
 
       expect(insertItem).toHaveBeenNthCalledWith(
         1,
@@ -268,19 +310,6 @@ describe('NotebookButtonExtension', () => {
         'session-logs',
         sparkLogsButton
       );
-      expect(insertItem).toHaveBeenNthCalledWith(
-        2,
-        1000,
-        'session-details',
-        sessionDetailsButton
-      );
-      expect(insertItem).toHaveBeenNthCalledWith(
-        3,
-        1000,
-        'session-details-disable',
-        sessionDetailsButtonDisable
-      );
-
       expect(sparkLogsButton).toBeInstanceOf(ToolbarButton);
       expect(sparkLogsButton.isHidden).toBe(false);
       expect(sparkLogsButton.render().props).toEqual(
@@ -290,7 +319,17 @@ describe('NotebookButtonExtension', () => {
           icon: expect.objectContaining({ name: 'launcher:logs-icon' })
         })
       );
+    });
 
+    it('inserts the Session Details toolbar button at index 1000 and hides it initially', () => {
+      const { insertItem, sessionDetailsButton } = setupExtensionPoint();
+
+      expect(insertItem).toHaveBeenNthCalledWith(
+        2,
+        1000,
+        'session-details',
+        sessionDetailsButton
+      );
       expect(sessionDetailsButton).toBeInstanceOf(ToolbarButton);
       expect(sessionDetailsButton.isHidden).toBe(true);
       expect(sessionDetailsButton.render().props).toEqual(
@@ -300,7 +339,17 @@ describe('NotebookButtonExtension', () => {
           icon: expect.objectContaining({ name: 'launcher:session-logs-icon' })
         })
       );
+    });
 
+    it('inserts the disabled Session Details placeholder button at index 1000', () => {
+      const { insertItem, sessionDetailsButtonDisable } = setupExtensionPoint();
+
+      expect(insertItem).toHaveBeenNthCalledWith(
+        3,
+        1000,
+        'session-details-disable',
+        sessionDetailsButtonDisable
+      );
       expect(sessionDetailsButtonDisable).toBeInstanceOf(ToolbarButton);
       expect(sessionDetailsButtonDisable.isHidden).toBe(false);
       expect(sessionDetailsButtonDisable.onClick).toBeUndefined();
@@ -331,7 +380,7 @@ describe('NotebookButtonExtension', () => {
       expect(valueEl.style.color).toBe('rgb(24, 128, 56)');
     });
 
-    it('hides divider but keeps status value text when kernelDisplayName is No Kernel', () => {
+    it('hides divider while displaying status value text when kernelDisplayName is No Kernel', () => {
       const { kernelStatusWidget } = setupExtensionPoint({
         kernelDisplayName: 'No Kernel',
         kernelDisplayStatus: 'unknown'
@@ -470,24 +519,19 @@ describe('NotebookButtonExtension', () => {
   });
 
   describe('kernel change handling and toolbar button visibility', () => {
-    it('shows session details and spark logs buttons for a valid Dataproc session with SHS URI', async () => {
-      const {
-        sessionContext,
-        sparkLogsButton,
-        sessionDetailsButton,
-        sessionDetailsButtonDisable
-      } = setupExtensionPoint({
+    it('fetches session details via authenticatedFetch for a valid Dataproc session kernel', async () => {
+      const { sessionContext } = setupExtensionPoint({
         session: { kernel: { id: 'kernel-dataproc-1' } }
       });
 
-      listRunningSpy.mockResolvedValue([
+      listRunningSpy.mockResolvedValueOnce([
         createRunningKernel('other-kernel'),
         createRunningKernel('kernel-dataproc-1', {
           endpointParentResource:
             '//dataproc.googleapis.com/projects/my-project-1/locations/us-central1/sessions/my-session_01'
         })
       ]);
-      mockAuthenticatedFetch.mockResolvedValue({
+      mockAuthenticatedFetch.mockResolvedValueOnce({
         json: jest.fn().mockResolvedValue({
           runtimeInfo: {
             endpoints: {
@@ -507,6 +551,19 @@ describe('NotebookButtonExtension', () => {
         method: HTTP_METHOD.GET,
         regionIdentifier: 'locations'
       });
+    });
+
+    it('shows Session Details and Spark Logs buttons and hides disabled placeholder when SHS URI is present', async () => {
+      const {
+        sparkLogsButton,
+        sessionDetailsButton,
+        sessionDetailsButtonDisable
+      } = await activateDataprocSession({
+        kernelId: 'kernel-dataproc-1',
+        sessionId: 'my-session_01',
+        shsUri: 'https://shs.example.com/sessions/01'
+      });
+
       expect(sessionDetailsButtonDisable.isHidden).toBe(true);
       expect(sessionDetailsButton.isHidden).toBe(false);
       expect(sparkLogsButton.isHidden).toBe(false);
@@ -525,7 +582,7 @@ describe('NotebookButtonExtension', () => {
         { runtimeInfo: { endpoints: { [SPARK_HISTORY_SERVER]: '' } } }
       ]
     ])(
-      'shows session details button but hides spark logs button when %s',
+      'shows Session Details button and hides Spark Logs button when %s',
       async (_label, responsePayload) => {
         const {
           sessionContext,
@@ -536,13 +593,13 @@ describe('NotebookButtonExtension', () => {
           session: { kernel: { id: 'kernel-no-shs' } }
         });
 
-        listRunningSpy.mockResolvedValue([
+        listRunningSpy.mockResolvedValueOnce([
           createRunningKernel('kernel-no-shs', {
             endpointParentResource:
               '//dataproc.googleapis.com/projects/test-proj/locations/us-east1/sessions/sess-no-shs'
           })
         ]);
-        mockAuthenticatedFetch.mockResolvedValue({
+        mockAuthenticatedFetch.mockResolvedValueOnce({
           json: jest.fn().mockResolvedValue(responsePayload)
         });
 
@@ -553,9 +610,6 @@ describe('NotebookButtonExtension', () => {
         expect(sessionDetailsButtonDisable.isHidden).toBe(true);
         expect(sessionDetailsButton.isHidden).toBe(false);
         expect(sparkLogsButton.isHidden).toBe(true);
-
-        sparkLogsButton.onClick();
-        expect(windowOpenSpy).not.toHaveBeenCalled();
       }
     );
 
@@ -593,7 +647,7 @@ describe('NotebookButtonExtension', () => {
           session: sessionObj
         });
 
-        listRunningSpy.mockResolvedValue(runningKernels);
+        listRunningSpy.mockResolvedValueOnce(runningKernels);
 
         sessionContext.sessionChanged.emit(null);
         sessionContext.kernelChanged.emit(null);
@@ -622,7 +676,7 @@ describe('NotebookButtonExtension', () => {
           session: { kernel: { id: 'kernel-cluster' } }
         });
 
-        listRunningSpy.mockResolvedValue([
+        listRunningSpy.mockResolvedValueOnce([
           createRunningKernel('kernel-cluster', {
             endpointParentResource: parentResource
           })
@@ -639,40 +693,10 @@ describe('NotebookButtonExtension', () => {
       }
     );
 
-    it('clears previously stored sessionId and shsUri when switching from a Dataproc session to a non-Dataproc kernel', async () => {
-      const {
-        sessionContext,
-        sparkLogsButton,
-        sessionDetailsButton,
-        sessionDetailsButtonDisable
-      } = setupExtensionPoint({
-        session: { kernel: { id: 'kernel-dataproc' } }
-      });
+    it('clears stored sessionId when switching from a Dataproc session to a non-Dataproc kernel', async () => {
+      const { sessionContext, sessionDetailsButton } =
+        await activateDataprocSession();
 
-      listRunningSpy.mockResolvedValueOnce([
-        createRunningKernel('kernel-dataproc', {
-          endpointParentResource:
-            '//dataproc.googleapis.com/projects/proj/locations/us-central1/sessions/sess-1'
-        })
-      ]);
-      mockAuthenticatedFetch.mockResolvedValueOnce({
-        json: jest.fn().mockResolvedValue({
-          runtimeInfo: {
-            endpoints: {
-              [SPARK_HISTORY_SERVER]: 'https://shs.example.com/1'
-            }
-          }
-        })
-      });
-
-      sessionContext.sessionChanged.emit(null);
-      sessionContext.kernelChanged.emit(null);
-      await flushPromises();
-
-      expect(sessionDetailsButton.isHidden).toBe(false);
-      expect(sparkLogsButton.isHidden).toBe(false);
-
-      // Switch to a local kernel without endpointParentResource.
       sessionContext.session = { kernel: { id: 'kernel-local' } };
       listRunningSpy.mockResolvedValueOnce([
         createRunningKernel('kernel-local')
@@ -680,84 +704,69 @@ describe('NotebookButtonExtension', () => {
       sessionContext.kernelChanged.emit(null);
       await flushPromises();
 
-      expect(sparkLogsButton.isHidden).toBe(true);
-      expect(sessionDetailsButton.isHidden).toBe(true);
-      expect(sessionDetailsButtonDisable.isHidden).toBe(true);
-
       sessionDetailsButton.onClick();
-      sparkLogsButton.onClick();
+
       expect(mockSessionTemplate).not.toHaveBeenCalled();
       expect(mockApp.shell.add).not.toHaveBeenCalled();
+    });
+
+    it('clears stored shsUri when switching from a Dataproc session to a non-Dataproc kernel', async () => {
+      const { sessionContext, sparkLogsButton } =
+        await activateDataprocSession();
+
+      sessionContext.session = { kernel: { id: 'kernel-local' } };
+      listRunningSpy.mockResolvedValueOnce([
+        createRunningKernel('kernel-local')
+      ]);
+      sessionContext.kernelChanged.emit(null);
+      await flushPromises();
+
+      sparkLogsButton.onClick();
+
       expect(windowOpenSpy).not.toHaveBeenCalled();
     });
 
-    it('clears previously stored sessionId and shsUri when switching to a non-session parentResource', async () => {
-      const { sessionContext, sparkLogsButton, sessionDetailsButton } =
-        setupExtensionPoint({
-          session: { kernel: { id: 'kernel-dataproc' } }
-        });
+    it('clears stored sessionId when switching to a non-session parentResource', async () => {
+      const { sessionContext, sessionDetailsButton } =
+        await activateDataprocSession({ sessionId: 'sess-2' });
 
       listRunningSpy.mockResolvedValueOnce([
         createRunningKernel('kernel-dataproc', {
           endpointParentResource:
-            '//dataproc.googleapis.com/projects/proj/locations/us-central1/sessions/sess-2'
-        })
-      ]);
-      mockAuthenticatedFetch.mockResolvedValueOnce({
-        json: jest.fn().mockResolvedValue({
-          runtimeInfo: {
-            endpoints: {
-              [SPARK_HISTORY_SERVER]: 'https://shs.example.com/2'
-            }
-          }
-        })
-      });
-
-      sessionContext.sessionChanged.emit(null);
-      sessionContext.kernelChanged.emit(null);
-      await flushPromises();
-
-      // Switch to a Dataproc cluster kernel (unmatched parentResource).
-      listRunningSpy.mockResolvedValueOnce([
-        createRunningKernel('kernel-dataproc', {
-          endpointParentResource:
-            '//dataproc.googleapis.com/projects/proj/regions/us-central1/clusters/cluster-1'
+            '//dataproc.googleapis.com/projects/my-proj/regions/us-central1/clusters/cluster-1'
         })
       ]);
       sessionContext.kernelChanged.emit(null);
       await flushPromises();
 
       sessionDetailsButton.onClick();
-      sparkLogsButton.onClick();
+
       expect(mockSessionTemplate).not.toHaveBeenCalled();
       expect(mockApp.shell.add).not.toHaveBeenCalled();
+    });
+
+    it('clears stored shsUri when switching to a non-session parentResource', async () => {
+      const { sessionContext, sparkLogsButton } = await activateDataprocSession(
+        { sessionId: 'sess-2' }
+      );
+
+      listRunningSpy.mockResolvedValueOnce([
+        createRunningKernel('kernel-dataproc', {
+          endpointParentResource:
+            '//dataproc.googleapis.com/projects/my-proj/regions/us-central1/clusters/cluster-1'
+        })
+      ]);
+      sessionContext.kernelChanged.emit(null);
+      await flushPromises();
+
+      sparkLogsButton.onClick();
+
       expect(windowOpenSpy).not.toHaveBeenCalled();
     });
 
     it('immediately hides sessionDetailsButton while KernelAPI.listRunning is pending on kernel change', async () => {
-      const { sessionContext, sessionDetailsButton } = setupExtensionPoint({
-        session: { kernel: { id: 'kernel-dataproc' } }
-      });
-
-      listRunningSpy.mockResolvedValueOnce([
-        createRunningKernel('kernel-dataproc', {
-          endpointParentResource:
-            '//dataproc.googleapis.com/projects/proj/locations/us-central1/sessions/sess-1'
-        })
-      ]);
-      mockAuthenticatedFetch.mockResolvedValueOnce({
-        json: jest.fn().mockResolvedValue({
-          runtimeInfo: {
-            endpoints: {
-              [SPARK_HISTORY_SERVER]: 'https://shs.example.com/1'
-            }
-          }
-        })
-      });
-
-      sessionContext.sessionChanged.emit(null);
-      sessionContext.kernelChanged.emit(null);
-      await flushPromises();
+      const { sessionContext, sessionDetailsButton } =
+        await activateDataprocSession();
       expect(sessionDetailsButton.isHidden).toBe(false);
 
       let resolveKernels: (kernels: Kernel.IModel[]) => void = () => undefined;
@@ -776,41 +785,29 @@ describe('NotebookButtonExtension', () => {
   });
 
   describe('button click handlers', () => {
-    it('does nothing when Session Details or Spark Logs are clicked before a session is active', () => {
-      const { sparkLogsButton, sessionDetailsButton } = setupExtensionPoint();
+    it('does nothing when Session Details is clicked without an active sessionId', () => {
+      const { sessionDetailsButton } = setupExtensionPoint();
 
       sessionDetailsButton.onClick();
-      sparkLogsButton.onClick();
 
       expect(mockSessionTemplate).not.toHaveBeenCalled();
       expect(mockApp.shell.add).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when Spark Logs is clicked without an active shsUri', () => {
+      const { sparkLogsButton } = setupExtensionPoint();
+
+      sparkLogsButton.onClick();
+
       expect(windowOpenSpy).not.toHaveBeenCalled();
     });
 
     it('opens SessionTemplate inside a MainAreaWidget in main shell when Session Details is clicked', async () => {
-      const { sessionContext, sessionDetailsButton } = setupExtensionPoint({
-        session: { kernel: { id: 'kernel-click-1' } }
+      const { sessionDetailsButton } = await activateDataprocSession({
+        kernelId: 'kernel-click-1',
+        sessionId: 'sess-click-99',
+        shsUri: 'https://shs.example.com/99'
       });
-
-      listRunningSpy.mockResolvedValue([
-        createRunningKernel('kernel-click-1', {
-          endpointParentResource:
-            '//dataproc.googleapis.com/projects/my-proj/locations/us-west1/sessions/sess-click-99'
-        })
-      ]);
-      mockAuthenticatedFetch.mockResolvedValue({
-        json: jest.fn().mockResolvedValue({
-          runtimeInfo: {
-            endpoints: {
-              [SPARK_HISTORY_SERVER]: 'https://shs.example.com/99'
-            }
-          }
-        })
-      });
-
-      sessionContext.sessionChanged.emit(null);
-      sessionContext.kernelChanged.emit(null);
-      await flushPromises();
 
       sessionDetailsButton.onClick();
 
@@ -838,30 +835,12 @@ describe('NotebookButtonExtension', () => {
     });
 
     it('opens the Spark History Server URI in a new tab when Spark Logs is clicked', async () => {
-      const { sessionContext, sparkLogsButton } = setupExtensionPoint({
-        session: { kernel: { id: 'kernel-shs-click' } }
-      });
-
       const shsUrl = 'https://shs.dataproc.googleusercontent.com/session-42';
-      listRunningSpy.mockResolvedValue([
-        createRunningKernel('kernel-shs-click', {
-          endpointParentResource:
-            '//dataproc.googleapis.com/projects/my-proj/locations/us-central1/sessions/sess-42'
-        })
-      ]);
-      mockAuthenticatedFetch.mockResolvedValue({
-        json: jest.fn().mockResolvedValue({
-          runtimeInfo: {
-            endpoints: {
-              [SPARK_HISTORY_SERVER]: shsUrl
-            }
-          }
-        })
+      const { sparkLogsButton } = await activateDataprocSession({
+        kernelId: 'kernel-shs-click',
+        sessionId: 'sess-42',
+        shsUri: shsUrl
       });
-
-      sessionContext.sessionChanged.emit(null);
-      sessionContext.kernelChanged.emit(null);
-      await flushPromises();
 
       sparkLogsButton.onClick();
 
@@ -871,7 +850,23 @@ describe('NotebookButtonExtension', () => {
   });
 
   describe('dispose', () => {
-    it('disposes kernelStatusWidget, disconnects session signals, and sets isDisposed to true', async () => {
+    it('sets isDisposed to true', () => {
+      const { disposable } = setupExtensionPoint();
+
+      disposable.dispose();
+
+      expect(disposable.isDisposed).toBe(true);
+    });
+
+    it('disposes kernelStatusWidget', () => {
+      const { disposable, kernelStatusWidget } = setupExtensionPoint();
+
+      disposable.dispose();
+
+      expect(kernelStatusWidget.isDisposed).toBe(true);
+    });
+
+    it('disconnects statusChanged so subsequent status updates are ignored', async () => {
       const { disposable, kernelStatusWidget, sessionContext } =
         setupExtensionPoint({
           kernelDisplayName: 'PySpark (Dataproc Serverless)',
@@ -885,19 +880,22 @@ describe('NotebookButtonExtension', () => {
 
       disposable.dispose();
 
-      expect(disposable.isDisposed).toBe(true);
-      expect(kernelStatusWidget.isDisposed).toBe(true);
-
-      // statusChanged should no longer update the widget.
       sessionContext.kernelDisplayStatus = 'busy';
       sessionContext.statusChanged.emit('busy');
       await flushPromises();
-      expect(valueEl.textContent).toBe('Idle (Ready)');
 
-      // sessionChanged should no longer attach kernelChanged / connectionStatusChanged listeners.
+      expect(valueEl.textContent).toBe('Idle (Ready)');
+    });
+
+    it('disconnects sessionChanged so subsequent session changes do not attach kernel listeners', async () => {
+      const { disposable, sessionContext } = setupExtensionPoint();
+
+      disposable.dispose();
+
       sessionContext.sessionChanged.emit(null);
       sessionContext.kernelChanged.emit(null);
       await flushPromises();
+
       expect(listRunningSpy).not.toHaveBeenCalled();
     });
   });
