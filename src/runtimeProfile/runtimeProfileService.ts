@@ -26,6 +26,7 @@ import { authApi, authenticatedFetch, loggedFetch } from '../utils/utils';
 import { LOG_LEVEL, safeLog } from '../utils/loggingService';
 import {
   ICreateRuntimeProfilePayload,
+  ICreateStorageBucketOptions,
   IRegionOption,
   IRuntimeProfile,
   IRuntimeProfileService,
@@ -372,9 +373,80 @@ export class RuntimeProfileService implements IRuntimeProfileService {
   /**
    * Creates a new Cloud Storage bucket in the project.
    */
+  /**
+   * Builds the JSON body for the Cloud Storage `buckets.insert` API from the
+   * options collected by the "Create a bucket" drawer.
+   */
+  buildCreateBucketRequestBody(
+    bucketName: string,
+    options?: ICreateStorageBucketOptions
+  ): Record<string, unknown> {
+    const body: Record<string, unknown> = { name: bucketName.trim() };
+    if (!options) {
+      return body;
+    }
+
+    if (options.location) {
+      body.location = options.location;
+    }
+    if (options.autoclass) {
+      body.autoclass = { enabled: true };
+    } else if (options.storageClass) {
+      body.storageClass = options.storageClass;
+    }
+    if (options.hierarchicalNamespace) {
+      body.hierarchicalNamespace = { enabled: true };
+    }
+
+    const iamConfiguration: Record<string, unknown> = {};
+    if (options.publicAccessPrevention !== undefined) {
+      iamConfiguration.publicAccessPrevention = options.publicAccessPrevention
+        ? 'enforced'
+        : 'inherited';
+    }
+    // Hierarchical namespace buckets require uniform bucket-level access.
+    const uniformAccess =
+      options.hierarchicalNamespace || options.uniformBucketLevelAccess;
+    if (uniformAccess !== undefined) {
+      iamConfiguration.uniformBucketLevelAccess = {
+        enabled: Boolean(uniformAccess)
+      };
+    }
+    if (Object.keys(iamConfiguration).length > 0) {
+      body.iamConfiguration = iamConfiguration;
+    }
+
+    if (options.softDeleteRetentionDays !== undefined) {
+      body.softDeletePolicy = {
+        retentionDurationSeconds: String(
+          Math.max(0, Math.round(options.softDeleteRetentionDays)) * 86400
+        )
+      };
+    }
+    if (options.objectVersioning) {
+      body.versioning = { enabled: true };
+    }
+    if (
+      options.retentionPolicyDays !== undefined &&
+      options.retentionPolicyDays > 0
+    ) {
+      body.retentionPolicy = {
+        retentionPeriod: String(Math.round(options.retentionPolicyDays) * 86400)
+      };
+    }
+    if (options.kmsKeyName?.trim()) {
+      body.encryption = { defaultKmsKeyName: options.kmsKeyName.trim() };
+    }
+    if (options.labels && Object.keys(options.labels).length > 0) {
+      body.labels = options.labels;
+    }
+    return body;
+  }
+
   async createStorageBucket(
     bucketName: string,
-    projectId?: string
+    projectId?: string,
+    options?: ICreateStorageBucketOptions
   ): Promise<string> {
     const trimmedName = bucketName.trim();
     if (this.useMock) {
@@ -397,7 +469,9 @@ export class RuntimeProfileService implements IRuntimeProfileService {
           'Content-Type': API_HEADER_CONTENT_TYPE,
           Authorization: API_HEADER_BEARER + credentials.access_token
         },
-        body: JSON.stringify({ name: trimmedName })
+        body: JSON.stringify(
+          this.buildCreateBucketRequestBody(trimmedName, options)
+        )
       }
     );
     const result = await response.json().catch(() => null);

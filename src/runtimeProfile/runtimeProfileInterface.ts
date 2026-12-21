@@ -331,11 +331,47 @@ export interface ISharedVpcSubnetworksResult {
   subnetworks: SubnetworkOption[];
 }
 
+export type BucketLocationType = 'multi-region' | 'dual-region' | 'region';
+
+export type BucketStorageClass =
+  | 'STANDARD'
+  | 'NEARLINE'
+  | 'COLDLINE'
+  | 'ARCHIVE';
+
+/**
+ * Options collected by the "Create a bucket" drawer. Every field is optional;
+ * omitted values fall back to the Cloud Storage defaults.
+ */
+export interface ICreateStorageBucketOptions {
+  locationType?: BucketLocationType;
+  /** e.g. `us`, `nam4`, `us-central1` */
+  location?: string;
+  /** When true the bucket uses Autoclass and `storageClass` is ignored. */
+  autoclass?: boolean;
+  storageClass?: BucketStorageClass;
+  hierarchicalNamespace?: boolean;
+  publicAccessPrevention?: boolean;
+  uniformBucketLevelAccess?: boolean;
+  /** `undefined` keeps the project default; `0` disables soft delete. */
+  softDeleteRetentionDays?: number;
+  objectVersioning?: boolean;
+  /** Bucket retention policy in days; `undefined` disables it. */
+  retentionPolicyDays?: number;
+  /** Fully qualified Cloud KMS key name; `undefined` uses Google-managed keys. */
+  kmsKeyName?: string;
+  labels?: Record<string, string>;
+}
+
 export interface IRuntimeProfileService {
   getRegions(projectId?: string): Promise<IRegionOption[]>;
   getStorageBuckets?(projectId?: string): Promise<string[]>;
   getBucketObjects?(bucketName: string): Promise<string[]>;
-  createStorageBucket?(bucketName: string, projectId?: string): Promise<string>;
+  createStorageBucket?(
+    bucketName: string,
+    projectId?: string,
+    options?: ICreateStorageBucketOptions
+  ): Promise<string>;
   getMachineTypes?(
     category?: ExecutorCategoryType
   ): Promise<IMachineTypeOption[]>;

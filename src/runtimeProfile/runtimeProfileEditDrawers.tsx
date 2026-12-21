@@ -39,6 +39,8 @@ import {
 } from '@mui/material';
 import { EditDrawer } from '../controls/EditDrawer';
 import {
+  BucketLocationType,
+  BucketStorageClass,
   DEFAULT_HDD_DISK_SIZE,
   DISK_TIER_HDD,
   DISK_TIER_OPTIONS,
@@ -47,10 +49,12 @@ import {
   ExecutionIdentityType,
   HDD_DISK_SIZES,
   IAutoscalingConfig,
+  ICreateStorageBucketOptions,
   IExecutorAndDriverDraftConfig,
   IExecutorAndDriverEditDrawerProps,
   IMachineTypeOption,
   INetworkAndSecurityConfig,
+  IRegionOption,
   IRuntimeEnvironmentConfig,
   IRuntimeProfileService,
   ISessionLifecycleConfig,
@@ -301,10 +305,6 @@ export const SelectBucketEditDrawer: React.FC<ISelectBucketEditDrawerProps> = ({
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isCreateBucketOpen, setIsCreateBucketOpen] = useState<boolean>(false);
-  const [newBucketName, setNewBucketName] = useState<string>('');
-  const [expandBucketLabels, setExpandBucketLabels] = useState<boolean>(false);
-  const [isCreatingBucket, setIsCreatingBucket] = useState<boolean>(false);
-  const [createBucketError, setCreateBucketError] = useState<string>('');
 
   const isMountedRef = React.useRef(true);
   const activeBucketRef = React.useRef<string | null>(null);
@@ -508,6 +508,21 @@ export const SelectBucketEditDrawer: React.FC<ISelectBucketEditDrawerProps> = ({
 
           <button
             type="button"
+<<<<<<< Updated upstream
+=======
+            id="bucket-browser-create-btn"
+            className="bucket-browser-icon-btn"
+            onClick={() => {
+              setIsCreateBucketOpen(true);
+            }}
+            aria-label="Create bucket"
+          >
+            <CreateBucketIcon />
+          </button>
+
+          <button
+            type="button"
+>>>>>>> Stashed changes
             id="bucket-browser-search-btn"
             className="bucket-browser-icon-btn"
             onClick={() => {
@@ -614,206 +629,19 @@ export const SelectBucketEditDrawer: React.FC<ISelectBucketEditDrawerProps> = ({
         </div>
       </EditDrawer>
 
-      <EditDrawer
+      <CreateBucketDrawer
         open={isCreateBucketOpen}
-        title="Create a bucket"
-        saveLabel="Create"
-        cancelLabel="Cancel"
-        isSaveDisabled={!newBucketName.trim() || isCreatingBucket}
+        service={service}
         onClose={() => setIsCreateBucketOpen(false)}
-        onSave={async () => {
-          const trimmed = newBucketName.trim();
-          if (!trimmed) {
-            return;
-          }
-          setIsCreatingBucket(true);
-          setCreateBucketError('');
-          try {
-            const createdName = service?.createStorageBucket
-              ? await service.createStorageBucket(trimmed)
-              : trimmed;
-            setBuckets(prev =>
-              prev.includes(createdName) ? prev : [createdName, ...prev]
-            );
-            setSelectedBucket(createdName);
-            setCurrentBucket(null);
-            setIsCreateBucketOpen(false);
-          } catch (err: any) {
-            setCreateBucketError(
-              err?.message || 'Failed to create Cloud Storage bucket.'
-            );
-          } finally {
-            setIsCreatingBucket(false);
-          }
+        onCreated={createdName => {
+          setBuckets(prev =>
+            prev.includes(createdName) ? prev : [createdName, ...prev]
+          );
+          setSelectedBucket(createdName);
+          setCurrentBucket(null);
+          setIsCreateBucketOpen(false);
         }}
-      >
-        <div className="create-bucket-steps">
-          {/* Step 1: Get started */}
-          <div className="create-bucket-step">
-            <div className="create-bucket-step-header">
-              <span className="create-bucket-step-dot active" />
-              <span className="create-bucket-step-title">Get started</span>
-            </div>
-            <div className="create-bucket-step-body">
-              <div className="create-bucket-subtitle">
-                Pick a <strong>globally unique</strong>, permanent name.{' '}
-                <span
-                  role="button"
-                  tabIndex={0}
-                  className="section-detail-link"
-                  onClick={() =>
-                    window.open(
-                      'https://cloud.google.com/storage/docs/buckets#naming',
-                      '_blank',
-                      'noopener,noreferrer'
-                    )
-                  }
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      window.open(
-                        'https://cloud.google.com/storage/docs/buckets#naming',
-                        '_blank',
-                        'noopener,noreferrer'
-                      );
-                    }
-                  }}
-                >
-                  Naming guidelines &#8599;
-                </span>
-              </div>
-
-              <TextField
-                id="create-bucket-name-input"
-                placeholder="Ex. 'example', 'example_bucket-1', or 'example.com'"
-                value={newBucketName}
-                onChange={e => {
-                  setNewBucketName(e.target.value);
-                  if (createBucketError) {
-                    setCreateBucketError('');
-                  }
-                }}
-                variant="outlined"
-                size="small"
-                fullWidth
-                error={Boolean(createBucketError)}
-                helperText={createBucketError}
-              />
-              <div className="create-bucket-tip">
-                Tip: Don&apos;t include any sensitive information
-              </div>
-
-              <div
-                className="create-bucket-labels-header"
-                role="button"
-                tabIndex={0}
-                onClick={() => setExpandBucketLabels(prev => !prev)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setExpandBucketLabels(prev => !prev);
-                  }
-                }}
-              >
-                <span>Labels (optional)</span>
-                <span>{expandBucketLabels ? '▴' : '▾'}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Step 2: Choose where to store your data */}
-          <div className="create-bucket-step">
-            <div className="create-bucket-step-header">
-              <span className="create-bucket-step-dot" />
-              <span className="create-bucket-step-title">
-                Choose where to store your data
-              </span>
-            </div>
-            <div className="create-bucket-step-body">
-              <div className="create-bucket-summary-line">
-                <strong>Location:</strong> us (multiple regions in United
-                States)
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Location type:</strong> Multi-region
-              </div>
-            </div>
-          </div>
-
-          {/* Step 3: Choose how to store your data */}
-          <div className="create-bucket-step">
-            <div className="create-bucket-step-header">
-              <span className="create-bucket-step-dot" />
-              <span className="create-bucket-step-title">
-                Choose how to store your data
-              </span>
-            </div>
-            <div className="create-bucket-step-body">
-              <div className="create-bucket-summary-line">
-                <strong>Default storage class:</strong> Standard
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Hierarchical namespace:</strong> Disabled
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Rapid Cache:</strong> Disabled
-              </div>
-            </div>
-          </div>
-
-          {/* Step 4: Choose how to control access to objects */}
-          <div className="create-bucket-step">
-            <div className="create-bucket-step-header">
-              <span className="create-bucket-step-dot" />
-              <span className="create-bucket-step-title">
-                Choose how to control access to objects
-              </span>
-            </div>
-            <div className="create-bucket-step-body">
-              <div className="create-bucket-summary-line">
-                <strong>Public access prevention:</strong> On
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Access control:</strong> Uniform
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>IP filtering:</strong> Not configured
-              </div>
-            </div>
-          </div>
-
-          {/* Step 5: Choose how to protect object data */}
-          <div className="create-bucket-step">
-            <div className="create-bucket-step-header">
-              <span className="create-bucket-step-dot" />
-              <span className="create-bucket-step-title">
-                Choose how to protect object data
-              </span>
-            </div>
-            <div className="create-bucket-step-body">
-              <div className="create-bucket-summary-line">
-                <strong>Soft delete policy:</strong> Default
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Object versioning:</strong> Disabled
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Bucket retention policy:</strong> Disabled
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Object retention:</strong> Disabled
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Encryption type:</strong> Google-managed
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Allowed encryption rules:</strong> Google-managed and
-                Cloud KMS
-              </div>
-            </div>
-          </div>
-        </div>
-      </EditDrawer>
+      />
     </>
   );
 };
@@ -4623,6 +4451,1282 @@ export const OtherCustomizationEditDrawer: React.FC<
         >
           + Add label
         </button>
+      </div>
+    </EditDrawer>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/*                              Create a bucket                               */
+/* -------------------------------------------------------------------------- */
+
+export const BUCKET_MULTI_REGION_OPTIONS: { value: string; label: string }[] = [
+  { value: 'us', label: 'us (multiple regions in United States)' },
+  { value: 'eu', label: 'eu (multiple regions in European Union)' },
+  { value: 'asia', label: 'asia (multiple regions in Asia)' }
+];
+
+export const BUCKET_DUAL_REGION_OPTIONS: { value: string; label: string }[] = [
+  { value: 'nam4', label: 'nam4 (us-central1 and us-east1)' },
+  { value: 'eur4', label: 'eur4 (europe-north1 and europe-west4)' },
+  { value: 'asia1', label: 'asia1 (asia-northeast1 and asia-northeast2)' }
+];
+
+export const BUCKET_STORAGE_CLASS_OPTIONS: {
+  value: BucketStorageClass;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: 'STANDARD',
+    label: 'Standard',
+    description: 'Best for short-term storage and frequently accessed data'
+  },
+  {
+    value: 'NEARLINE',
+    label: 'Nearline',
+    description: 'Best for backups and data accessed less than once a month'
+  },
+  {
+    value: 'COLDLINE',
+    label: 'Coldline',
+    description:
+      'Best for disaster recovery and data accessed less than once a quarter'
+  },
+  {
+    value: 'ARCHIVE',
+    label: 'Archive',
+    description:
+      'Best for long-term digital preservation of data accessed less than once a year'
+  }
+];
+
+export const DEFAULT_SOFT_DELETE_DAYS = 7;
+
+const CREATE_BUCKET_STEP_TITLES = [
+  'Get started',
+  'Choose where to store your data',
+  'Choose how to store your data',
+  'Choose how to control access to objects',
+  'Choose how to protect object data'
+] as const;
+
+type CreateBucketStepIndex = 0 | 1 | 2 | 3 | 4;
+
+const LAST_CREATE_BUCKET_STEP: CreateBucketStepIndex = 4;
+
+export interface ICreateBucketDrawerProps {
+  open: boolean;
+  service?: IRuntimeProfileService;
+  /** Optional project override; defaults to the authenticated project. */
+  projectId?: string;
+  onClose: () => void;
+  /** Called with the created bucket name after a successful API call. */
+  onCreated: (bucketName: string) => void;
+}
+
+interface ICreateBucketStepProps {
+  index: CreateBucketStepIndex;
+  activeStep: CreateBucketStepIndex;
+  /** Highest step the user has reached; completed steps can be re-opened. */
+  maxReachedStep: CreateBucketStepIndex;
+  summary: React.ReactNode;
+  onEdit: (index: CreateBucketStepIndex) => void;
+  children: React.ReactNode;
+}
+
+const CreateBucketStepCheckIcon: React.FC = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="12" fill="#3b67c4" />
+    <path
+      d="M9.55 17.1 4.9 12.45l1.4-1.4 3.25 3.25 8.15-8.15 1.4 1.4z"
+      fill="#ffffff"
+    />
+  </svg>
+);
+
+/**
+ * One vertical step of the create-bucket flow. Mirrors the Cloud console:
+ * - the active step shows its editable controls,
+ * - completed steps collapse to a summary and can be re-opened by clicking,
+ * - upcoming steps only show their title.
+ */
+const CreateBucketStep: React.FC<ICreateBucketStepProps> = ({
+  index,
+  activeStep,
+  maxReachedStep,
+  summary,
+  onEdit,
+  children
+}) => {
+  const isActive = index === activeStep;
+  const isCompleted =
+    index < activeStep || (index < maxReachedStep && !isActive);
+  const isUpcoming = !isActive && !isCompleted;
+  const title = CREATE_BUCKET_STEP_TITLES[index];
+
+  const header = (
+    <div
+      className={`create-bucket-step-header ${isCompleted ? 'completed' : ''} ${
+        isUpcoming ? 'upcoming' : ''
+      }`}
+      data-testid={`create-bucket-step-header-${index}`}
+      role={isCompleted ? 'button' : undefined}
+      tabIndex={isCompleted ? 0 : undefined}
+      aria-label={isCompleted ? `Edit ${title}` : undefined}
+      onClick={isCompleted ? () => onEdit(index) : undefined}
+      onKeyDown={
+        isCompleted
+          ? e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onEdit(index);
+              }
+            }
+          : undefined
+      }
+    >
+      {isCompleted ? (
+        <span className="create-bucket-step-check">
+          <CreateBucketStepCheckIcon />
+        </span>
+      ) : (
+        <span
+          className={`create-bucket-step-dot ${isActive ? 'active' : ''}`}
+        />
+      )}
+      <span className="create-bucket-step-title">{title}</span>
+    </div>
+  );
+
+  return (
+    <div
+      className={`create-bucket-step ${isActive ? 'active' : ''}`}
+      data-testid={`create-bucket-step-${index}`}
+    >
+      {header}
+      {isActive && <div className="create-bucket-step-body">{children}</div>}
+      {isCompleted && (
+        <div className="create-bucket-step-body create-bucket-step-summary">
+          {summary}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const openExternalLink = (url: string) => {
+  window.open(url, '_blank', 'noopener,noreferrer');
+};
+
+const ExternalDocLink: React.FC<{
+  href: string;
+  children: React.ReactNode;
+}> = ({ href, children }) => (
+  <span
+    role="button"
+    tabIndex={0}
+    className="section-detail-link"
+    onClick={() => openExternalLink(href)}
+    onKeyDown={e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openExternalLink(href);
+      }
+    }}
+  >
+    {children} &#8599;
+  </span>
+);
+
+interface ICreateBucketRadioOptionProps {
+  id: string;
+  checked: boolean;
+  title: string;
+  description?: React.ReactNode;
+  disabled?: boolean;
+  onSelect: () => void;
+}
+
+const CreateBucketRadioOption: React.FC<ICreateBucketRadioOptionProps> = ({
+  id,
+  checked,
+  title,
+  description,
+  disabled = false,
+  onSelect
+}) => (
+  <div
+    className={`edit-drawer-radio-option ${disabled ? 'disabled' : ''}`}
+    role="radio"
+    aria-checked={checked}
+    aria-disabled={disabled || undefined}
+    tabIndex={disabled ? -1 : 0}
+    onClick={() => {
+      if (!disabled) {
+        onSelect();
+      }
+    }}
+    onKeyDown={e => {
+      if (!disabled && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        onSelect();
+      }
+    }}
+  >
+    <Radio
+      id={id}
+      checked={checked}
+      onChange={onSelect}
+      disabled={disabled}
+      size="small"
+      color="primary"
+    />
+    <div className="edit-drawer-option-content">
+      <div className="edit-drawer-option-title">{title}</div>
+      {description && (
+        <div className="create-bucket-option-description">{description}</div>
+      )}
+    </div>
+  </div>
+);
+
+export const CreateBucketDrawer: React.FC<ICreateBucketDrawerProps> = ({
+  open,
+  service = runtimeProfileService,
+  projectId,
+  onClose,
+  onCreated
+}) => {
+  const [activeStep, setActiveStep] = useState<CreateBucketStepIndex>(0);
+  const [maxReachedStep, setMaxReachedStep] =
+    useState<CreateBucketStepIndex>(0);
+
+  // Step 1 – Get started
+  const [bucketName, setBucketName] = useState<string>('');
+  const [nameTouched, setNameTouched] = useState<boolean>(false);
+  const [expandLabels, setExpandLabels] = useState<boolean>(false);
+  const [labelEntries, setLabelEntries] = useState<IKeyValueEntry[]>([]);
+
+  // Step 2 – Where
+  const [locationType, setLocationType] =
+    useState<BucketLocationType>('multi-region');
+  const [multiRegion, setMultiRegion] = useState<string>('us');
+  const [dualRegion, setDualRegion] = useState<string>('nam4');
+  const [region, setRegion] = useState<string>('');
+  const [regionOptions, setRegionOptions] = useState<IRegionOption[]>([]);
+  const [isLoadingRegions, setIsLoadingRegions] = useState<boolean>(false);
+
+  // Step 3 – How to store
+  const [useAutoclass, setUseAutoclass] = useState<boolean>(false);
+  const [storageClass, setStorageClass] =
+    useState<BucketStorageClass>('STANDARD');
+  const [hierarchicalNamespace, setHierarchicalNamespace] =
+    useState<boolean>(false);
+
+  // Step 4 – Access control
+  const [publicAccessPrevention, setPublicAccessPrevention] =
+    useState<boolean>(true);
+  const [uniformAccess, setUniformAccess] = useState<boolean>(true);
+
+  // Step 5 – Protect data
+  const [softDeleteEnabled, setSoftDeleteEnabled] = useState<boolean>(true);
+  const [softDeleteMode, setSoftDeleteMode] = useState<'default' | 'custom'>(
+    'default'
+  );
+  const [softDeleteDays, setSoftDeleteDays] = useState<string>(
+    String(DEFAULT_SOFT_DELETE_DAYS)
+  );
+  const [objectVersioning, setObjectVersioning] = useState<boolean>(false);
+  const [retentionEnabled, setRetentionEnabled] = useState<boolean>(false);
+  const [retentionDays, setRetentionDays] = useState<string>('1');
+  const [encryptionType, setEncryptionType] = useState<'google' | 'kms'>(
+    'google'
+  );
+  const [kmsKeyName, setKmsKeyName] = useState<string>('');
+
+  const [isCreating, setIsCreating] = useState<boolean>(false);
+  const [createError, setCreateError] = useState<string>('');
+
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  // Reset the whole form every time the drawer opens.
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    setActiveStep(0);
+    setMaxReachedStep(0);
+    setBucketName('');
+    setNameTouched(false);
+    setExpandLabels(false);
+    setLabelEntries([]);
+    setLocationType('multi-region');
+    setMultiRegion('us');
+    setDualRegion('nam4');
+    setRegion('');
+    setUseAutoclass(false);
+    setStorageClass('STANDARD');
+    setHierarchicalNamespace(false);
+    setPublicAccessPrevention(true);
+    setUniformAccess(true);
+    setSoftDeleteEnabled(true);
+    setSoftDeleteMode('default');
+    setSoftDeleteDays(String(DEFAULT_SOFT_DELETE_DAYS));
+    setObjectVersioning(false);
+    setRetentionEnabled(false);
+    setRetentionDays('1');
+    setEncryptionType('google');
+    setKmsKeyName('');
+    setIsCreating(false);
+    setCreateError('');
+  }, [open]);
+
+  // Lazily load regions the first time the user picks the "Region" type.
+  const regionsRequestedRef = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      regionsRequestedRef.current = false;
+      return;
+    }
+    if (locationType !== 'region' || regionsRequestedRef.current) {
+      return;
+    }
+    regionsRequestedRef.current = true;
+    setIsLoadingRegions(true);
+    service
+      .getRegions(projectId)
+      .then(options => {
+        if (!isMountedRef.current) {
+          return;
+        }
+        setRegionOptions(options);
+        setRegion(prev => prev || options[0]?.name || '');
+      })
+      .catch(err => {
+        console.error('Failed to load regions for bucket creation:', err);
+      })
+      .finally(() => {
+        if (isMountedRef.current) {
+          setIsLoadingRegions(false);
+        }
+      });
+  }, [open, locationType, projectId, service]);
+
+  /* ------------------------------ validation ------------------------------ */
+
+  const trimmedName = bucketName.trim();
+  const nameError = useMemo(() => {
+    if (!trimmedName) {
+      return 'Bucket name is required.';
+    }
+    if (!VALID_BUCKET_NAME_REGEX.test(trimmedName)) {
+      return 'Bucket names must contain only lowercase letters, numbers, dashes (-), underscores (_), and dots (.), and be 3-63 characters long.';
+    }
+    if (trimmedName.startsWith('goog')) {
+      return 'Bucket names cannot begin with the "goog" prefix.';
+    }
+    return '';
+  }, [trimmedName]);
+
+  const getLabelKeyError = (keyVal: string, idx: number): string => {
+    if (keyVal.trim() === '') {
+      return 'Key is required';
+    }
+    if (!LABEL_KEY_REGEX.test(keyVal)) {
+      return LABEL_KEY_FORMAT_ERROR;
+    }
+    const isDuplicate = labelEntries.some(
+      (entry, i) => i !== idx && entry.key.trim() === keyVal.trim()
+    );
+    return isDuplicate ? 'The key is already present' : '';
+  };
+
+  const getLabelValueError = (valueVal: string): string =>
+    valueVal !== '' && !LABEL_VALUE_REGEX.test(valueVal)
+      ? LABEL_VALUE_FORMAT_ERROR
+      : '';
+
+  const hasInvalidLabelEntry = labelEntries.some(
+    (entry, idx) =>
+      Boolean(getLabelKeyError(entry.key, idx)) ||
+      Boolean(getLabelValueError(entry.value))
+  );
+
+  const resolvedLocation =
+    locationType === 'multi-region'
+      ? multiRegion
+      : locationType === 'dual-region'
+      ? dualRegion
+      : region;
+
+  const softDeleteDaysNumber = Number(softDeleteDays);
+  const softDeleteError =
+    softDeleteEnabled &&
+    softDeleteMode === 'custom' &&
+    (softDeleteDays.trim() === '' ||
+      !Number.isInteger(softDeleteDaysNumber) ||
+      softDeleteDaysNumber < 0 ||
+      softDeleteDaysNumber > 90)
+      ? 'Enter a whole number of days between 0 and 90.'
+      : '';
+
+  const retentionDaysNumber = Number(retentionDays);
+  const retentionError =
+    retentionEnabled &&
+    (retentionDays.trim() === '' ||
+      !Number.isInteger(retentionDaysNumber) ||
+      retentionDaysNumber < 1)
+      ? 'Enter a whole number of days (minimum 1).'
+      : '';
+
+  const kmsError =
+    encryptionType === 'kms' && !kmsKeyName.trim()
+      ? 'Enter a Cloud KMS key resource name.'
+      : '';
+
+  const stepErrors: Record<CreateBucketStepIndex, boolean> = {
+    0: Boolean(nameError) || hasInvalidLabelEntry,
+    1: !resolvedLocation,
+    2: false,
+    3: false,
+    4: Boolean(softDeleteError) || Boolean(retentionError) || Boolean(kmsError)
+  };
+
+  const isCurrentStepValid = !stepErrors[activeStep];
+  const hasAnyError = Object.values(stepErrors).some(Boolean);
+
+  /* ------------------------------- handlers -------------------------------- */
+
+  const goToStep = (step: CreateBucketStepIndex) => {
+    setActiveStep(step);
+    setMaxReachedStep(prev => (step > prev ? step : prev));
+  };
+
+  const handleContinue = () => {
+    if (activeStep === 0) {
+      setNameTouched(true);
+    }
+    if (!isCurrentStepValid || activeStep >= LAST_CREATE_BUCKET_STEP) {
+      return;
+    }
+    goToStep((activeStep + 1) as CreateBucketStepIndex);
+  };
+
+  const buildOptions = (): ICreateStorageBucketOptions => {
+    const options: ICreateStorageBucketOptions = {
+      locationType,
+      location: resolvedLocation,
+      autoclass: useAutoclass,
+      storageClass: useAutoclass ? undefined : storageClass,
+      hierarchicalNamespace,
+      publicAccessPrevention,
+      uniformBucketLevelAccess: hierarchicalNamespace ? true : uniformAccess,
+      objectVersioning,
+      labels: entriesToRecord(labelEntries)
+    };
+    if (!softDeleteEnabled) {
+      options.softDeleteRetentionDays = 0;
+    } else if (softDeleteMode === 'custom') {
+      options.softDeleteRetentionDays = softDeleteDaysNumber;
+    }
+    if (retentionEnabled) {
+      options.retentionPolicyDays = retentionDaysNumber;
+    }
+    if (encryptionType === 'kms') {
+      options.kmsKeyName = kmsKeyName.trim();
+    }
+    return options;
+  };
+
+  const handleCreate = async () => {
+    setNameTouched(true);
+    if (hasAnyError || isCreating) {
+      return;
+    }
+    setIsCreating(true);
+    setCreateError('');
+    try {
+      const createdName = service?.createStorageBucket
+        ? await service.createStorageBucket(
+            trimmedName,
+            projectId,
+            buildOptions()
+          )
+        : trimmedName;
+      if (isMountedRef.current) {
+        onCreated(createdName);
+      }
+    } catch (err: any) {
+      if (isMountedRef.current) {
+        setCreateError(
+          err?.message || 'Failed to create Cloud Storage bucket.'
+        );
+      }
+    } finally {
+      if (isMountedRef.current) {
+        setIsCreating(false);
+      }
+    }
+  };
+
+  const handleLabelChange = (
+    index: number,
+    field: 'key' | 'value',
+    newVal: string
+  ) => {
+    setLabelEntries(prev => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], [field]: newVal };
+      return updated;
+    });
+  };
+
+  /* -------------------------------- summaries ------------------------------ */
+
+  const locationLabel =
+    locationType === 'multi-region'
+      ? BUCKET_MULTI_REGION_OPTIONS.find(o => o.value === multiRegion)?.label
+      : locationType === 'dual-region'
+      ? BUCKET_DUAL_REGION_OPTIONS.find(o => o.value === dualRegion)?.label
+      : regionOptions.find(o => o.name === region)?.displayName || region;
+
+  const locationTypeLabel =
+    locationType === 'multi-region'
+      ? 'Multi-region'
+      : locationType === 'dual-region'
+      ? 'Dual-region'
+      : 'Region';
+
+  const storageClassLabel = useAutoclass
+    ? 'Autoclass'
+    : BUCKET_STORAGE_CLASS_OPTIONS.find(o => o.value === storageClass)?.label ||
+      storageClass;
+
+  const softDeleteSummary = !softDeleteEnabled
+    ? 'Disabled'
+    : softDeleteMode === 'default'
+    ? 'Default'
+    : `${softDeleteDays} days`;
+
+  const summaryLine = (label: string, value: React.ReactNode) => (
+    <div className="create-bucket-summary-line">
+      <strong>{label}:</strong> {value}
+    </div>
+  );
+
+  const continueButton = (
+    <button
+      type="button"
+      className="create-bucket-continue-btn"
+      data-testid={`create-bucket-continue-${activeStep}`}
+      disabled={!isCurrentStepValid}
+      onClick={handleContinue}
+    >
+      Continue
+    </button>
+  );
+
+  /* --------------------------------- render -------------------------------- */
+
+  return (
+    <EditDrawer
+      open={open}
+      title="Create a bucket"
+      saveLabel={isCreating ? 'Creating…' : 'Create'}
+      cancelLabel="Cancel"
+      isSaveDisabled={hasAnyError || isCreating || !trimmedName}
+      onClose={onClose}
+      onSave={handleCreate}
+    >
+      <div className="create-bucket-steps">
+        {createError && (
+          <div
+            className="edit-drawer-error-text create-bucket-error"
+            role="alert"
+            id="create-bucket-error-text"
+          >
+            <span className="edit-drawer-error-icon">
+              <FieldErrorIcon />
+            </span>
+            <span>{createError}</span>
+          </div>
+        )}
+
+        {/* Step 1: Get started */}
+        <CreateBucketStep
+          index={0}
+          activeStep={activeStep}
+          maxReachedStep={maxReachedStep}
+          onEdit={goToStep}
+          summary={
+            <>
+              {summaryLine('Name', trimmedName)}
+              {labelEntries.length > 0 &&
+                summaryLine(
+                  'Labels',
+                  `${Object.keys(entriesToRecord(labelEntries)).length}`
+                )}
+            </>
+          }
+        >
+          <div className="create-bucket-subtitle">
+            Pick a <strong>globally unique</strong>, permanent name.{' '}
+            <ExternalDocLink href="https://cloud.google.com/storage/docs/buckets#naming">
+              Naming guidelines
+            </ExternalDocLink>
+          </div>
+
+          <TextField
+            id="create-bucket-name-input"
+            placeholder="Ex. 'example', 'example_bucket-1', or 'example.com'"
+            value={bucketName}
+            onChange={e => {
+              setBucketName(e.target.value);
+              if (createError) {
+                setCreateError('');
+              }
+            }}
+            onBlur={() => setNameTouched(true)}
+            variant="outlined"
+            size="small"
+            fullWidth
+            autoFocus
+            error={nameTouched && Boolean(nameError)}
+            helperText={nameTouched ? nameError : ''}
+            inputProps={{ 'aria-label': 'Bucket name' }}
+          />
+          <div className="create-bucket-tip">
+            Tip: Don&apos;t include any sensitive information
+          </div>
+
+          <div
+            className="create-bucket-labels-header"
+            role="button"
+            tabIndex={0}
+            aria-expanded={expandLabels}
+            onClick={() => setExpandLabels(prev => !prev)}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setExpandLabels(prev => !prev);
+              }
+            }}
+          >
+            <span>Labels (optional)</span>
+            <span>{expandLabels ? '▴' : '▾'}</span>
+          </div>
+
+          {expandLabels && (
+            <div
+              className="edit-drawer-field-group create-bucket-labels"
+              data-testid="create-bucket-labels-section"
+            >
+              <div className="edit-drawer-helper-text">
+                Labels are key:value pairs that help you organize buckets.
+              </div>
+              {labelEntries.length > 0 && (
+                <div className="edit-drawer-kv-list">
+                  {labelEntries.map((entry, idx) => {
+                    const keyError = getLabelKeyError(entry.key, idx);
+                    const valueError = getLabelValueError(entry.value);
+                    return (
+                      <div key={entry.id} className="edit-drawer-kv-row">
+                        <div className="edit-drawer-kv-col">
+                          <TextField
+                            id={`create-bucket-label-key-${idx}`}
+                            label={`Key ${idx + 1} *`}
+                            value={entry.key}
+                            onChange={e =>
+                              handleLabelChange(idx, 'key', e.target.value)
+                            }
+                            variant="outlined"
+                            size="small"
+                            fullWidth
+                            error={Boolean(keyError)}
+                            InputLabelProps={{ shrink: true }}
+                          />
+                          {keyError && (
+                            <div className="edit-drawer-error-text">
+                              <span className="edit-drawer-error-icon">
+                                <FieldErrorIcon />
+                              </span>
+                              <span>{keyError}</span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="edit-drawer-kv-col">
+                          <TextField
+                            id={`create-bucket-label-value-${idx}`}
+                            label={`Value ${idx + 1}`}
+                            value={entry.value}
+                            onChange={e =>
+                              handleLabelChange(idx, 'value', e.target.value)
+                            }
+                            variant="outlined"
+                            size="small"
+                            fullWidth
+                            error={Boolean(valueError)}
+                            InputLabelProps={{ shrink: true }}
+                          />
+                          {valueError && (
+                            <div className="edit-drawer-error-text">
+                              <span className="edit-drawer-error-icon">
+                                <FieldErrorIcon />
+                              </span>
+                              <span>{valueError}</span>
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          className="edit-drawer-remove-btn"
+                          aria-label={`Remove label ${idx + 1}`}
+                          onClick={() =>
+                            setLabelEntries(prev =>
+                              prev.filter((_, i) => i !== idx)
+                            )
+                          }
+                        >
+                          <DeleteRowIcon />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <button
+                type="button"
+                className="edit-drawer-add-btn"
+                id="create-bucket-add-label-btn"
+                disabled={hasInvalidLabelEntry}
+                onClick={() =>
+                  setLabelEntries(prev => [...prev, createKeyValueEntry()])
+                }
+              >
+                + Add label
+              </button>
+            </div>
+          )}
+
+          {continueButton}
+        </CreateBucketStep>
+
+        {/* Step 2: Choose where to store your data */}
+        <CreateBucketStep
+          index={1}
+          activeStep={activeStep}
+          maxReachedStep={maxReachedStep}
+          onEdit={goToStep}
+          summary={
+            <>
+              {summaryLine('Location', locationLabel || '—')}
+              {summaryLine('Location type', locationTypeLabel)}
+            </>
+          }
+        >
+          <div className="create-bucket-subtitle">
+            This choice defines the geographic placement of your data and
+            affects cost, performance, and availability. Cannot be changed
+            later.{' '}
+            <ExternalDocLink href="https://cloud.google.com/storage/docs/locations">
+              Learn more
+            </ExternalDocLink>
+          </div>
+
+          <div className="create-bucket-section-heading">Location type</div>
+          <div
+            className="edit-drawer-radio-group"
+            role="radiogroup"
+            aria-label="Location type"
+          >
+            <CreateBucketRadioOption
+              id="create-bucket-location-multi-region"
+              checked={locationType === 'multi-region'}
+              title="Multi-region"
+              description="Highest availability across largest area"
+              onSelect={() => setLocationType('multi-region')}
+            />
+            {locationType === 'multi-region' && (
+              <div className="edit-drawer-nested-fields create-bucket-nested">
+                <FormControl size="small" fullWidth>
+                  <Select
+                    id="create-bucket-multi-region-select"
+                    value={multiRegion}
+                    onChange={e => setMultiRegion(String(e.target.value))}
+                    inputProps={{ 'aria-label': 'Multi-region location' }}
+                  >
+                    {BUCKET_MULTI_REGION_OPTIONS.map(opt => (
+                      <MenuItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </div>
+            )}
+
+            <CreateBucketRadioOption
+              id="create-bucket-location-dual-region"
+              checked={locationType === 'dual-region'}
+              title="Dual-region"
+              description="High availability and low latency across 2 regions"
+              onSelect={() => setLocationType('dual-region')}
+            />
+            {locationType === 'dual-region' && (
+              <div className="edit-drawer-nested-fields create-bucket-nested">
+                <FormControl size="small" fullWidth>
+                  <Select
+                    id="create-bucket-dual-region-select"
+                    value={dualRegion}
+                    onChange={e => setDualRegion(String(e.target.value))}
+                    inputProps={{ 'aria-label': 'Dual-region location' }}
+                  >
+                    {BUCKET_DUAL_REGION_OPTIONS.map(opt => (
+                      <MenuItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </div>
+            )}
+
+            <CreateBucketRadioOption
+              id="create-bucket-location-region"
+              checked={locationType === 'region'}
+              title="Region"
+              description="Lowest latency within a single region"
+              onSelect={() => setLocationType('region')}
+            />
+            {locationType === 'region' && (
+              <div className="edit-drawer-nested-fields create-bucket-nested">
+                {isLoadingRegions ? (
+                  <div className="create-bucket-loading">
+                    <CircularProgress size={16} />
+                    <span>Loading regions…</span>
+                  </div>
+                ) : regionOptions.length > 0 ? (
+                  <FormControl size="small" fullWidth>
+                    <Select
+                      id="create-bucket-region-select"
+                      value={region}
+                      onChange={e => setRegion(String(e.target.value))}
+                      inputProps={{ 'aria-label': 'Region' }}
+                    >
+                      {regionOptions.map(opt => (
+                        <MenuItem key={opt.name} value={opt.name}>
+                          {opt.displayName || opt.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                ) : (
+                  <TextField
+                    id="create-bucket-region-input"
+                    label="Region"
+                    placeholder="Ex. us-central1"
+                    value={region}
+                    onChange={e => setRegion(e.target.value)}
+                    variant="outlined"
+                    size="small"
+                    fullWidth
+                    InputLabelProps={{ shrink: true }}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+
+          {continueButton}
+        </CreateBucketStep>
+
+        {/* Step 3: Choose how to store your data */}
+        <CreateBucketStep
+          index={2}
+          activeStep={activeStep}
+          maxReachedStep={maxReachedStep}
+          onEdit={goToStep}
+          summary={
+            <>
+              {summaryLine('Default storage class', storageClassLabel)}
+              {summaryLine(
+                'Hierarchical namespace',
+                hierarchicalNamespace ? 'Enabled' : 'Disabled'
+              )}
+            </>
+          }
+        >
+          <div className="create-bucket-subtitle">
+            A storage class sets costs for storage, retrieval, and operations,
+            with minimal differences in uptime. Choose if you want objects to be
+            managed automatically or specify a default storage class.{' '}
+            <ExternalDocLink href="https://cloud.google.com/storage/docs/storage-classes">
+              Learn more
+            </ExternalDocLink>
+          </div>
+
+          <div
+            className="edit-drawer-radio-group"
+            role="radiogroup"
+            aria-label="Storage class mode"
+          >
+            <CreateBucketRadioOption
+              id="create-bucket-autoclass"
+              checked={useAutoclass}
+              title="Autoclass"
+              description="Automatically transitions each object to Standard or Nearline class based on object-level activity, to optimize for cost and latency. Recommended if usage frequency may be unpredictable."
+              onSelect={() => setUseAutoclass(true)}
+            />
+            <CreateBucketRadioOption
+              id="create-bucket-default-class"
+              checked={!useAutoclass}
+              title="Set a default class"
+              description="Applies to all objects in your bucket unless you manually modify the class per object or set object lifecycle rules. Best when your usage is highly predictable."
+              onSelect={() => setUseAutoclass(false)}
+            />
+            {!useAutoclass && (
+              <div
+                className="edit-drawer-nested-fields edit-drawer-radio-group create-bucket-nested"
+                role="radiogroup"
+                aria-label="Default storage class"
+              >
+                {BUCKET_STORAGE_CLASS_OPTIONS.map(opt => (
+                  <CreateBucketRadioOption
+                    key={opt.value}
+                    id={`create-bucket-storage-class-${opt.value.toLowerCase()}`}
+                    checked={storageClass === opt.value}
+                    title={opt.label}
+                    description={opt.description}
+                    onSelect={() => setStorageClass(opt.value)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="create-bucket-section-heading">
+            Optimize storage for data-intensive workloads
+          </div>
+          <FormControlLabel
+            className="create-bucket-checkbox"
+            control={
+              <Checkbox
+                id="create-bucket-hierarchical-namespace"
+                checked={hierarchicalNamespace}
+                onChange={e => {
+                  setHierarchicalNamespace(e.target.checked);
+                  if (e.target.checked) {
+                    setUniformAccess(true);
+                  }
+                }}
+                size="small"
+                color="primary"
+              />
+            }
+            label={
+              <div className="edit-drawer-option-content">
+                <div className="edit-drawer-option-title">
+                  Enable Hierarchical namespace on this bucket
+                </div>
+                <div className="create-bucket-option-description">
+                  Organizes objects in folders for file-system-like semantics.
+                  Requires uniform bucket-level access. Cannot be changed later.
+                </div>
+              </div>
+            }
+          />
+
+          {continueButton}
+        </CreateBucketStep>
+
+        {/* Step 4: Choose how to control access to objects */}
+        <CreateBucketStep
+          index={3}
+          activeStep={activeStep}
+          maxReachedStep={maxReachedStep}
+          onEdit={goToStep}
+          summary={
+            <>
+              {summaryLine(
+                'Public access prevention',
+                publicAccessPrevention ? 'On' : 'Off'
+              )}
+              {summaryLine(
+                'Access control',
+                uniformAccess || hierarchicalNamespace
+                  ? 'Uniform'
+                  : 'Fine-grained'
+              )}
+            </>
+          }
+        >
+          <div className="create-bucket-section-heading">
+            Prevent public access
+          </div>
+          <div className="create-bucket-subtitle">
+            Restrict data from being publicly accessible via the internet. Will
+            prevent this bucket from being used for web hosting.{' '}
+            <ExternalDocLink href="https://cloud.google.com/storage/docs/public-access-prevention">
+              Learn more
+            </ExternalDocLink>
+          </div>
+          <FormControlLabel
+            className="create-bucket-checkbox"
+            control={
+              <Checkbox
+                id="create-bucket-public-access-prevention"
+                checked={publicAccessPrevention}
+                onChange={e => setPublicAccessPrevention(e.target.checked)}
+                size="small"
+                color="primary"
+              />
+            }
+            label="Enforce public access prevention on this bucket"
+          />
+
+          <div className="create-bucket-section-heading">Access control</div>
+          <div
+            className="edit-drawer-radio-group"
+            role="radiogroup"
+            aria-label="Access control"
+          >
+            <CreateBucketRadioOption
+              id="create-bucket-access-uniform"
+              checked={uniformAccess || hierarchicalNamespace}
+              title="Uniform"
+              description="Ensure uniform access to all objects in the bucket by using only bucket-level permissions (IAM). This option becomes permanent after 90 days."
+              onSelect={() => setUniformAccess(true)}
+            />
+            <CreateBucketRadioOption
+              id="create-bucket-access-fine-grained"
+              checked={!uniformAccess && !hierarchicalNamespace}
+              disabled={hierarchicalNamespace}
+              title="Fine-grained"
+              description={
+                hierarchicalNamespace
+                  ? 'Not available when Hierarchical namespace is enabled.'
+                  : 'Specify access to individual objects by using object-level permissions (ACLs) in addition to your bucket-level permissions (IAM).'
+              }
+              onSelect={() => setUniformAccess(false)}
+            />
+          </div>
+
+          {continueButton}
+        </CreateBucketStep>
+
+        {/* Step 5: Choose how to protect object data */}
+        <CreateBucketStep
+          index={4}
+          activeStep={activeStep}
+          maxReachedStep={maxReachedStep}
+          onEdit={goToStep}
+          summary={
+            <>
+              {summaryLine('Soft delete policy', softDeleteSummary)}
+              {summaryLine(
+                'Object versioning',
+                objectVersioning ? 'Enabled' : 'Disabled'
+              )}
+              {summaryLine(
+                'Bucket retention policy',
+                retentionEnabled ? `${retentionDays} days` : 'Disabled'
+              )}
+              {summaryLine(
+                'Encryption type',
+                encryptionType === 'kms' ? 'Cloud KMS key' : 'Google-managed'
+              )}
+            </>
+          }
+        >
+          <div className="create-bucket-subtitle">
+            Your data is always protected with Cloud Storage but you can also
+            choose from these additional data protection options to add extra
+            layers of security.
+          </div>
+
+          <div className="create-bucket-section-heading">Data protection</div>
+
+          <FormControlLabel
+            className="create-bucket-checkbox"
+            control={
+              <Checkbox
+                id="create-bucket-soft-delete"
+                checked={softDeleteEnabled}
+                onChange={e => setSoftDeleteEnabled(e.target.checked)}
+                size="small"
+                color="primary"
+              />
+            }
+            label={
+              <div className="edit-drawer-option-content">
+                <div className="edit-drawer-option-title">
+                  Soft delete policy (For data recovery)
+                </div>
+                <div className="create-bucket-option-description">
+                  When enabled, this bucket and its objects will be kept for a
+                  specified period after they&apos;re deleted and can be
+                  restored during this time.
+                </div>
+              </div>
+            }
+          />
+          {softDeleteEnabled && (
+            <div
+              className="edit-drawer-nested-fields edit-drawer-radio-group create-bucket-nested"
+              role="radiogroup"
+              aria-label="Soft delete retention"
+            >
+              <CreateBucketRadioOption
+                id="create-bucket-soft-delete-default"
+                checked={softDeleteMode === 'default'}
+                title="Use default retention duration"
+                description={`All buckets have a ${DEFAULT_SOFT_DELETE_DAYS} day soft delete duration by default, unless this default has been customized by your organization administrator.`}
+                onSelect={() => setSoftDeleteMode('default')}
+              />
+              <CreateBucketRadioOption
+                id="create-bucket-soft-delete-custom"
+                checked={softDeleteMode === 'custom'}
+                title="Set custom retention duration"
+                description='Specify how long this bucket and its objects should be retained after they&apos;re deleted. Setting a "0" duration disables soft delete.'
+                onSelect={() => setSoftDeleteMode('custom')}
+              />
+              {softDeleteMode === 'custom' && (
+                <div className="edit-drawer-nested-fields create-bucket-nested">
+                  <TextField
+                    id="create-bucket-soft-delete-days"
+                    label="Retention duration (days)"
+                    type="number"
+                    value={softDeleteDays}
+                    onChange={e => setSoftDeleteDays(e.target.value)}
+                    variant="outlined"
+                    size="small"
+                    fullWidth
+                    error={Boolean(softDeleteError)}
+                    helperText={softDeleteError || 'Between 0 and 90 days.'}
+                    InputLabelProps={{ shrink: true }}
+                    inputProps={{ min: 0, max: 90 }}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          <FormControlLabel
+            className="create-bucket-checkbox"
+            control={
+              <Checkbox
+                id="create-bucket-object-versioning"
+                checked={objectVersioning}
+                onChange={e => setObjectVersioning(e.target.checked)}
+                size="small"
+                color="primary"
+              />
+            }
+            label={
+              <div className="edit-drawer-option-content">
+                <div className="edit-drawer-option-title">
+                  Object versioning (For version control)
+                </div>
+                <div className="create-bucket-option-description">
+                  For restoring deleted or overwritten objects. Noncurrent
+                  versions are billed at the same rate as live versions.
+                </div>
+              </div>
+            }
+          />
+
+          <FormControlLabel
+            className="create-bucket-checkbox"
+            control={
+              <Checkbox
+                id="create-bucket-retention-policy"
+                checked={retentionEnabled}
+                onChange={e => setRetentionEnabled(e.target.checked)}
+                size="small"
+                color="primary"
+              />
+            }
+            label={
+              <div className="edit-drawer-option-content">
+                <div className="edit-drawer-option-title">
+                  Retention (For compliance)
+                </div>
+                <div className="create-bucket-option-description">
+                  Prevents objects from being deleted or replaced for the
+                  specified retention period.
+                </div>
+              </div>
+            }
+          />
+          {retentionEnabled && (
+            <div className="edit-drawer-nested-fields create-bucket-nested">
+              <TextField
+                id="create-bucket-retention-days"
+                label="Retention period (days)"
+                type="number"
+                value={retentionDays}
+                onChange={e => setRetentionDays(e.target.value)}
+                variant="outlined"
+                size="small"
+                fullWidth
+                error={Boolean(retentionError)}
+                helperText={retentionError}
+                InputLabelProps={{ shrink: true }}
+                inputProps={{ min: 1 }}
+              />
+            </div>
+          )}
+
+          <div className="create-bucket-section-heading">Data encryption</div>
+          <div className="create-bucket-subtitle">
+            Choose the type of encryption to use for objects when a key
+            isn&apos;t specified during object creation.
+          </div>
+          <div
+            className="edit-drawer-radio-group"
+            role="radiogroup"
+            aria-label="Default encryption key type"
+          >
+            <CreateBucketRadioOption
+              id="create-bucket-encryption-google"
+              checked={encryptionType === 'google'}
+              title="Google-managed encryption key"
+              description="Keys owned by Google"
+              onSelect={() => setEncryptionType('google')}
+            />
+            <CreateBucketRadioOption
+              id="create-bucket-encryption-kms"
+              checked={encryptionType === 'kms'}
+              title="Cloud KMS key"
+              description="Keys owned by customers"
+              onSelect={() => setEncryptionType('kms')}
+            />
+            {encryptionType === 'kms' && (
+              <div className="edit-drawer-nested-fields create-bucket-nested">
+                <TextField
+                  id="create-bucket-kms-key"
+                  label="Cloud KMS key *"
+                  placeholder="projects/PROJECT/locations/LOCATION/keyRings/RING/cryptoKeys/KEY"
+                  value={kmsKeyName}
+                  onChange={e => setKmsKeyName(e.target.value)}
+                  variant="outlined"
+                  size="small"
+                  fullWidth
+                  error={Boolean(kmsError)}
+                  helperText={kmsError}
+                  InputLabelProps={{ shrink: true }}
+                />
+              </div>
+            )}
+          </div>
+        </CreateBucketStep>
       </div>
     </EditDrawer>
   );

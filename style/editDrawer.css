@@ -958,6 +958,31 @@ body[data-jp-theme-name='JupyterLab Dark'] .bucket-browser-item.selected {
   gap: 14px;
 }
 
+.create-bucket-step-header.completed {
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.create-bucket-step-header.completed:hover .create-bucket-step-title,
+.create-bucket-step-header.completed:focus-visible .create-bucket-step-title {
+  color: #3b67c4;
+  text-decoration: underline;
+}
+
+.create-bucket-step-header.upcoming .create-bucket-step-title {
+  color: var(--jp-ui-font-color2, #5f6368);
+}
+
+.create-bucket-step-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: -5px;
+  flex-shrink: 0;
+}
+
 .create-bucket-step-dot {
   width: 7px;
   height: 7px;
@@ -983,6 +1008,63 @@ body[data-jp-theme-name='JupyterLab Dark'] .bucket-browser-item.selected {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.create-bucket-step-summary {
+  gap: 2px;
+}
+
+.create-bucket-section-heading {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  margin-top: 6px;
+  color: var(--jp-ui-font-color0, #1f334d);
+}
+
+.create-bucket-option-description {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--jp-ui-font-color2, #5f6368);
+}
+
+.create-bucket-nested {
+  margin-top: 4px;
+  margin-bottom: 4px;
+  gap: 10px;
+}
+
+.create-bucket-checkbox {
+  align-items: flex-start;
+  margin-left: -6px;
+  margin-right: 0;
+}
+
+.create-bucket-checkbox .MuiCheckbox-root {
+  padding: 2px 6px 2px 2px;
+}
+
+.create-bucket-checkbox .MuiFormControlLabel-label {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--jp-ui-font-color0, #1f334d);
+}
+
+.create-bucket-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--jp-ui-font-color2, #5f6368);
+}
+
+.create-bucket-error {
+  margin-bottom: 4px;
+}
+
+.edit-drawer-radio-option.disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
 .create-bucket-subtitle {
@@ -1026,6 +1108,15 @@ body[data-jp-theme-name='JupyterLab Dark'] .bucket-browser-item.selected {
 
 .create-bucket-continue-btn:hover {
   background-color: var(--jp-layout-color2, #f1f3f4);
+}
+
+.create-bucket-continue-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.create-bucket-continue-btn:disabled:hover {
+  background-color: transparent;
 }
 
 .create-bucket-summary-line {

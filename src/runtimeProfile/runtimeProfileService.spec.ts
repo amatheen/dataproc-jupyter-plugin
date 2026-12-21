@@ -891,6 +891,97 @@ describe('RuntimeProfileService', () => {
     });
   });
 
+  describe('buildCreateBucketRequestBody / createStorageBucket', () => {
+    it('returns only the name when no options are provided', () => {
+      const service = new RuntimeProfileService(false);
+      expect(service.buildCreateBucketRequestBody(' my-bucket ')).toEqual({
+        name: 'my-bucket'
+      });
+    });
+
+    it('maps drawer options to the buckets.insert API body', () => {
+      const service = new RuntimeProfileService(false);
+      expect(
+        service.buildCreateBucketRequestBody('my-bucket', {
+          locationType: 'region',
+          location: 'us-central1',
+          autoclass: false,
+          storageClass: 'NEARLINE',
+          hierarchicalNamespace: false,
+          publicAccessPrevention: true,
+          uniformBucketLevelAccess: false,
+          softDeleteRetentionDays: 14,
+          objectVersioning: true,
+          retentionPolicyDays: 2,
+          kmsKeyName: 'projects/p/locations/l/keyRings/r/cryptoKeys/k',
+          labels: { env: 'dev' }
+        })
+      ).toEqual({
+        name: 'my-bucket',
+        location: 'us-central1',
+        storageClass: 'NEARLINE',
+        iamConfiguration: {
+          publicAccessPrevention: 'enforced',
+          uniformBucketLevelAccess: { enabled: false }
+        },
+        softDeletePolicy: { retentionDurationSeconds: '1209600' },
+        versioning: { enabled: true },
+        retentionPolicy: { retentionPeriod: '172800' },
+        encryption: {
+          defaultKmsKeyName: 'projects/p/locations/l/keyRings/r/cryptoKeys/k'
+        },
+        labels: { env: 'dev' }
+      });
+    });
+
+    it('prefers Autoclass over storageClass and forces uniform access for HNS buckets', () => {
+      const service = new RuntimeProfileService(false);
+      const body = service.buildCreateBucketRequestBody('my-bucket', {
+        autoclass: true,
+        storageClass: 'COLDLINE',
+        hierarchicalNamespace: true,
+        uniformBucketLevelAccess: false,
+        publicAccessPrevention: false,
+        softDeleteRetentionDays: 0
+      });
+      expect(body.autoclass).toEqual({ enabled: true });
+      expect(body.storageClass).toBeUndefined();
+      expect(body.hierarchicalNamespace).toEqual({ enabled: true });
+      expect(body.iamConfiguration).toEqual({
+        publicAccessPrevention: 'inherited',
+        uniformBucketLevelAccess: { enabled: true }
+      });
+      expect(body.softDeletePolicy).toEqual({ retentionDurationSeconds: '0' });
+    });
+
+    it('POSTs the mapped body to the Storage API', async () => {
+      const service = new RuntimeProfileService(false);
+      (authApi as jest.Mock).mockResolvedValue({
+        project_id: 'my-project',
+        access_token: 'token'
+      });
+      (loggedFetch as jest.Mock).mockResolvedValue({
+        ok: true,
+        json: async () => ({ name: 'my-bucket' })
+      });
+
+      const result = await service.createStorageBucket('my-bucket', undefined, {
+        location: 'eu',
+        storageClass: 'STANDARD'
+      });
+
+      expect(result).toBe('my-bucket');
+      const [url, init] = (loggedFetch as jest.Mock).mock.calls[0];
+      expect(url).toContain('project=my-project');
+      expect(init.method).toBe('POST');
+      expect(JSON.parse(init.body)).toEqual({
+        name: 'my-bucket',
+        location: 'eu',
+        storageClass: 'STANDARD'
+      });
+    });
+  });
+
   describe('getSubnetworks', () => {
     it('returns subnetworks with ipCidrRange for Private Google Access subnets matching the target network', async () => {
       const service = new RuntimeProfileService(false);

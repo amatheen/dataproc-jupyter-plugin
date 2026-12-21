@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="124" failures="0" errors="0" time="13.031">
+  <testsuite name="CreateBucketDrawer" errors="0" failures="0" skipped="0" timestamp="2026-12-18T12:38:12" time="6.157" tests="6">
+    <testcase classname="CreateBucketDrawer starts on &quot;Get started&quot; with later steps collapsed and Create disabled" name="CreateBucketDrawer starts on &quot;Get started&quot; with later steps collapsed and Create disabled" time="0.051">
+    </testcase>
+    <testcase classname="CreateBucketDrawer validates the bucket name before allowing Continue" name="CreateBucketDrawer validates the bucket name before allowing Continue" time="0.02">
+    </testcase>
+    <testcase classname="CreateBucketDrawer walks through every step with Continue, enabling the controls of each step in turn" name="CreateBucketDrawer walks through every step with Continue, enabling the controls of each step in turn" time="0.094">
+    </testcase>
+    <testcase classname="CreateBucketDrawer creates the bucket with the configured options and reports the name back" name="CreateBucketDrawer creates the bucket with the configured options and reports the name back" time="0.08">
+    </testcase>
+    <testcase classname="CreateBucketDrawer allows creating from the first step with defaults once the name is valid" name="CreateBucketDrawer allows creating from the first step with defaults once the name is valid" time="0.013">
+    </testcase>
+    <testcase classname="CreateBucketDrawer shows the API error and keeps the drawer open when creation fails" name="CreateBucketDrawer shows the API error and keeps the drawer open when creation fails" time="0.011">
+    </testcase>
+  </testsuite>
+  <testsuite name="RuntimeProfileDetails Component" errors="0" failures="0" skipped="0" timestamp="2026-12-18T12:38:12" time="6.663" tests="13">
+    <testcase classname="RuntimeProfileDetails Component should render Basic Information, Configuration subsections, and handle Back and Copy actions" name="RuntimeProfileDetails Component should render Basic Information, Configuration subsections, and handle Back and Copy actions" time="0.06">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component should render Customer-managed encryption, Disabled Lightning Engine, Autoscaling Off (hiding executor rows), custom Metastore, and toggle Configuration section" name="RuntimeProfileDetails Component should render Customer-managed encryption, Disabled Lightning Engine, Autoscaling Off (hiding executor rows), custom Metastore, and toggle Configuration section" time="0.029">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component should render Lakehouse runtime catalog summary and Disabled Hive endpoint for existing Iceberg catalog" name="RuntimeProfileDetails Component should render Lakehouse runtime catalog summary and Disabled Hive endpoint for existing Iceberg catalog" time="0.022">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component should open section edit drawers, call updateRuntimeProfile on Save, and notify user" name="RuntimeProfileDetails Component should open section edit drawers, call updateRuntimeProfile on Save, and notify user" time="0.523">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component should enable the header Edit button when onEdit is provided and enable all 7 section edit icons" name="RuntimeProfileDetails Component should enable the header Edit button when onEdit is provided and enable all 7 section edit icons" time="0.01">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component should preserve changed network and subnetwork when reopening Network and security drawer and resolve parent network on fresh load" name="RuntimeProfileDetails Component should preserve changed network and subnetwork when reopening Network and security drawer and resolve parent network on fresh load" time="0.186">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component shows loaders on Primary network and Subnetwork in edit flow without flashing default or double-fetching subnetworks" name="RuntimeProfileDetails Component shows loaders on Primary network and Subnetwork in edit flow without flashing default or double-fetching subnetworks" time="0.05">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component should open delete modal, handle Escape/Cancel, and delete or notify on error" name="RuntimeProfileDetails Component should open delete modal, handle Escape/Cancel, and delete or notify on error" time="0.017">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component should format createTime, lastUsed, diskConfig, durationTtl, stripPropertyPrefix, and map drawer configs deterministically" name="RuntimeProfileDetails Component should format createTime, lastUsed, diskConfig, durationTtl, stripPropertyPrefix, and map drawer configs deterministically" time="0.005">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component does not report an existing Iceberg REST default catalog as a Hive endpoint" name="RuntimeProfileDetails Component does not report an existing Iceberg REST default catalog as a Hive endpoint" time="0.014">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component preserves serviceAccount and renders custom SA email and separate Network URI row on Runtime 3.0+ profiles without explicit auth type" name="RuntimeProfileDetails Component preserves serviceAccount and renders custom SA email and separate Network URI row on Runtime 3.0+ profiles without explicit auth type" time="0.01">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component prefers top-level displayName over jupyterSession.displayName in Basic Information" name="RuntimeProfileDetails Component prefers top-level displayName over jupyterSession.displayName in Basic Information" time="0.004">
+    </testcase>
+    <testcase classname="RuntimeProfileDetails Component displays Default labels for unset session lifecycle fields and removes Default only for overridden fields" name="RuntimeProfileDetails Component displays Default labels for unset session lifecycle fields and removes Default only for overridden fields" time="0.068">
+    </testcase>
+  </testsuite>
+  <testsuite name="CreateRuntimeProfileComponent UI &amp; Service" errors="0" failures="0" skipped="0" timestamp="2026-12-18T12:38:12" time="11.945" tests="105">
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service renders Additional configuration collapsed by default and shows all 7 SectionDetail sections when expanded" name="CreateRuntimeProfileComponent UI &amp; Service renders Additional configuration collapsed by default and shows all 7 SectionDetail sections when expanded" time="0.115">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service expands and collapses Additional configuration on click and keyboard Enter/Space" name="CreateRuntimeProfileComponent UI &amp; Service expands and collapses Additional configuration on click and keyboard Enter/Space" time="0.095">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service renders custom initial configuration values and mapped display labels in the UI" name="CreateRuntimeProfileComponent UI &amp; Service renders custom initial configuration values and mapped display labels in the UI" time="0.043">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service invokes onBack when clicking Back arrow, pressing Enter on Back arrow, or clicking Cancel" name="CreateRuntimeProfileComponent UI &amp; Service invokes onBack when clicking Back arrow, pressing Enter on Back arrow, or clicking Cancel" time="0.041">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service persists executorAndDriverConfig, derived tier, and additional configuration sections in createRuntimeProfile" name="CreateRuntimeProfileComponent UI &amp; Service persists executorAndDriverConfig, derived tier, and additional configuration sections in createRuntimeProfile" time="0.603">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should export valid tier documentation URLs and constants" name="CreateRuntimeProfileComponent UI &amp; Service should export valid tier documentation URLs and constants" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service renders Tier cards, Display name * label, and allows toggling between tiers" name="CreateRuntimeProfileComponent UI &amp; Service renders Tier cards, Display name * label, and allows toggling between tiers" time="0.049">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service renders Lightning Engine checkbox and opens documentation links" name="CreateRuntimeProfileComponent UI &amp; Service renders Lightning Engine checkbox and opens documentation links" time="0.032">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should create a runtime profile with tier and lightningEngineEnabled" name="CreateRuntimeProfileComponent UI &amp; Service should create a runtime profile with tier and lightningEngineEnabled" time="1.204">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should instantiate CreateRuntimeProfileComponent with initial tier and lightningEngineEnabled props" name="CreateRuntimeProfileComponent UI &amp; Service should instantiate CreateRuntimeProfileComponent with initial tier and lightningEngineEnabled props" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service groups machine types under prefix subheaders with an Other fallback" name="CreateRuntimeProfileComponent UI &amp; Service groups machine types under prefix subheaders with an Other fallback" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should export executor configuration section constants" name="CreateRuntimeProfileComponent UI &amp; Service should export executor configuration section constants" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service renders Executor category cards and machine type dropdown" name="CreateRuntimeProfileComponent UI &amp; Service renders Executor category cards and machine type dropdown" time="0.053">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service disables Accelerated category when Standard tier is selected and resets to General" name="CreateRuntimeProfileComponent UI &amp; Service disables Accelerated category when Standard tier is selected and resets to General" time="0.046">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service switches a highmem executor to standard-4 when Standard tier is selected" name="CreateRuntimeProfileComponent UI &amp; Service switches a highmem executor to standard-4 when Standard tier is selected" time="0.038">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service submits the form payload to the service and notifies on success" name="CreateRuntimeProfileComponent UI &amp; Service submits the form payload to the service and notifies on success" time="0.053">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service lists only standard-* executor types on Standard tier and all general types on Premium" name="CreateRuntimeProfileComponent UI &amp; Service lists only standard-* executor types on Standard tier and all general types on Premium" time="0.063">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service disables the Create button while the form has a validation error" name="CreateRuntimeProfileComponent UI &amp; Service disables the Create button while the form has a validation error" time="0.044">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service returns to the Settings listing page after a profile is created" name="CreateRuntimeProfileComponent UI &amp; Service returns to the Settings listing page after a profile is created" time="0.051">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service pre-selects the region saved in Settings when it is in the list" name="CreateRuntimeProfileComponent UI &amp; Service pre-selects the region saved in Settings when it is in the list" time="0.04">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service shows an error notification when regions fail to load" name="CreateRuntimeProfileComponent UI &amp; Service shows an error notification when regions fail to load" time="0.029">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service clears the loading state and shows an error when authApi fails" name="CreateRuntimeProfileComponent UI &amp; Service clears the loading state and shows an error when authApi fails" time="0.026">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service keeps the selected machine type when re-clicking the already selected category" name="CreateRuntimeProfileComponent UI &amp; Service keeps the selected machine type when re-clicking the already selected category" time="0.044">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service submits executorConfig from the UI selection to the service" name="CreateRuntimeProfileComponent UI &amp; Service submits executorConfig from the UI selection to the service" time="0.065">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should instantiate CreateRuntimeProfileComponent with initial executor props" name="CreateRuntimeProfileComponent UI &amp; Service should instantiate CreateRuntimeProfileComponent with initial executor props" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service updates Executor type in the summary when switching executor category" name="CreateRuntimeProfileComponent UI &amp; Service updates Executor type in the summary when switching executor category" time="0.033">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service initializes executor category and type from a valid initial config machine id" name="CreateRuntimeProfileComponent UI &amp; Service initializes executor category and type from a valid initial config machine id" time="0.028">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service opens RuntimeEnvironmentEditDrawer and updates runtime configuration on save" name="CreateRuntimeProfileComponent UI &amp; Service opens RuntimeEnvironmentEditDrawer and updates runtime configuration on save" time="0.073">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service formats metastore summary labels for Lakehouse and Dataproc Metastore configs and exposes MetastoreEditDrawer" name="CreateRuntimeProfileComponent UI &amp; Service formats metastore summary labels for Lakehouse and Dataproc Metastore configs and exposes MetastoreEditDrawer" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service shows the metastore&apos;s project, falling back to the profile&apos;s project" name="CreateRuntimeProfileComponent UI &amp; Service shows the metastore&apos;s project, falling back to the profile&apos;s project" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service shows the signed-in project in the Metastore value" name="CreateRuntimeProfileComponent UI &amp; Service shows the signed-in project in the Metastore value" time="0.028">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service shows None for the metastore after saving with no endpoint enabled" name="CreateRuntimeProfileComponent UI &amp; Service shows None for the metastore after saving with no endpoint enabled" time="0.061">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service opens the Metastore drawer from the summary and uses the saved config" name="CreateRuntimeProfileComponent UI &amp; Service opens the Metastore drawer from the summary and uses the saved config" time="0.075">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service supports browsing buckets, viewing bucket files, searching buckets, and opening create bucket placeholder drawer" name="CreateRuntimeProfileComponent UI &amp; Service supports browsing buckets, viewing bucket files, searching buckets, and opening create bucket placeholder drawer" time="0.079">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service validates Runtime profile name and Cloud Storage Staging bucket in RuntimeEnvironmentEditDrawer" name="CreateRuntimeProfileComponent UI &amp; Service validates Runtime profile name and Cloud Storage Staging bucket in RuntimeEnvironmentEditDrawer" time="0.068">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should export ExecutorAndDriverEditDrawer and disk constants" name="CreateRuntimeProfileComponent UI &amp; Service should export ExecutorAndDriverEditDrawer and disk constants" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should parse disk tier and size correctly with parseDiskTierAndSize" name="CreateRuntimeProfileComponent UI &amp; Service should parse disk tier and size correctly with parseDiskTierAndSize" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should normalize machine type names correctly" name="CreateRuntimeProfileComponent UI &amp; Service should normalize machine type names correctly" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service labels l4-4 as L4 (4 vCPU) in the dropdowns and l4-4 (4 vCPU, 16 GB, 1 GPU) in the Summary and section" name="CreateRuntimeProfileComponent UI &amp; Service labels l4-4 as L4 (4 vCPU) in the dropdowns and l4-4 (4 vCPU, 16 GB, 1 GPU) in the Summary and section" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service labels l4-8 as L4 (8 vCPU) in the dropdowns and l4-8 (8 vCPU, 32 GB, 1 GPU) in the Summary and section" name="CreateRuntimeProfileComponent UI &amp; Service labels l4-8 as L4 (8 vCPU) in the dropdowns and l4-8 (8 vCPU, 32 GB, 1 GPU) in the Summary and section" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service labels l4-12 as L4 (12 vCPU) in the dropdowns and l4-12 (12 vCPU, 48 GB, 1 GPU) in the Summary and section" name="CreateRuntimeProfileComponent UI &amp; Service labels l4-12 as L4 (12 vCPU) in the dropdowns and l4-12 (12 vCPU, 48 GB, 1 GPU) in the Summary and section" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service labels l4-16 as L4 (16 vCPU) in the dropdowns and l4-16 (16 vCPU, 64 GB, 1 GPU) in the Summary and section" name="CreateRuntimeProfileComponent UI &amp; Service labels l4-16 as L4 (16 vCPU) in the dropdowns and l4-16 (16 vCPU, 64 GB, 1 GPU) in the Summary and section" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service labels l4-24 as L4 (24 vCPU) in the dropdowns and l4-24 (24 vCPU, 96 GB, 2 GPUs) in the Summary and section" name="CreateRuntimeProfileComponent UI &amp; Service labels l4-24 as L4 (24 vCPU) in the dropdowns and l4-24 (24 vCPU, 96 GB, 2 GPUs) in the Summary and section" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service labels l4-48 as L4 (48 vCPU) in the dropdowns and l4-48 (48 vCPU, 192 GB, 4 GPUs) in the Summary and section" name="CreateRuntimeProfileComponent UI &amp; Service labels l4-48 as L4 (48 vCPU) in the dropdowns and l4-48 (48 vCPU, 192 GB, 4 GPUs) in the Summary and section" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service labels l4-96 as L4 (96 vCPU) in the dropdowns and l4-96 (96 vCPU, 384 GB, 8 GPUs) in the Summary and section" name="CreateRuntimeProfileComponent UI &amp; Service labels l4-96 as L4 (96 vCPU) in the dropdowns and l4-96 (96 vCPU, 384 GB, 8 GPUs) in the Summary and section" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service labels a100-40 as A100 40GB (12 vCPU) in the dropdowns and a100-40 (12 vCPU, 78 GB, 1 GPU) in the Summary and section" name="CreateRuntimeProfileComponent UI &amp; Service labels a100-40 as A100 40GB (12 vCPU) in the dropdowns and a100-40 (12 vCPU, 78 GB, 1 GPU) in the Summary and section" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service labels a100-80 as A100 80GB (12 vCPU) in the dropdowns and a100-80 (12 vCPU, 165 GB, 1 GPU) in the Summary and section" name="CreateRuntimeProfileComponent UI &amp; Service labels a100-80 as A100 80GB (12 vCPU) in the dropdowns and a100-80 (12 vCPU, 165 GB, 1 GPU) in the Summary and section" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should detect accelerated machine shapes with isAcceleratedMachine" name="CreateRuntimeProfileComponent UI &amp; Service should detect accelerated machine shapes with isAcceleratedMachine" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should instantiate ExecutorAndDriverEditDrawer with props and save updated configuration from UI" name="CreateRuntimeProfileComponent UI &amp; Service should instantiate ExecutorAndDriverEditDrawer with props and save updated configuration from UI" time="0.055">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service maintains Lightning Engine checkbox state when toggling between Premium and Standard tier in ExecutorAndDriverEditDrawer" name="CreateRuntimeProfileComponent UI &amp; Service maintains Lightning Engine checkbox state when toggling between Premium and Standard tier in ExecutorAndDriverEditDrawer" time="0.055">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service shows the fixed L4 executor disk without a size and uses 750 GiB for A100" name="CreateRuntimeProfileComponent UI &amp; Service shows the fixed L4 executor disk without a size and uses 750 GiB for A100" time="0.054">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service offers only 750 and 1500 GiB SSDs for a 16 vCPU executor and saves 750 GiB" name="CreateRuntimeProfileComponent UI &amp; Service offers only 750 and 1500 GiB SSDs for a 16 vCPU executor and saves 750 GiB" time="0.028">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service hides the executor disk size for L4 but lets an L4 driver choose its size" name="CreateRuntimeProfileComponent UI &amp; Service hides the executor disk size for L4 but lets an L4 driver choose its size" time="0.023">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should format default runtime profile summary rows" name="CreateRuntimeProfileComponent UI &amp; Service should format default runtime profile summary rows" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should render standalone RuntimeProfileSummary component with edit-drawer styling and inject it into CreateRuntimeProfileComponent by default when EditDrawer is closed" name="CreateRuntimeProfileComponent UI &amp; Service should render standalone RuntimeProfileSummary component with edit-drawer styling and inject it into CreateRuntimeProfileComponent by default when EditDrawer is closed" time="0.035">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should handle Standard tier, disabled autoscaling, separate driver config, and empty fallbacks in summary" name="CreateRuntimeProfileComponent UI &amp; Service should handle Standard tier, disabled autoscaling, separate driver config, and empty fallbacks in summary" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should display separate driver configuration in Summary when driver differs from executor in CreateRuntimeProfileComponent" name="CreateRuntimeProfileComponent UI &amp; Service should display separate driver configuration in Summary when driver differs from executor in CreateRuntimeProfileComponent" time="0.038">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should update Summary Profile tier row when toggling Lightning Engine checkbox on the form" name="CreateRuntimeProfileComponent UI &amp; Service should update Summary Profile tier row when toggling Lightning Engine checkbox on the form" time="0.046">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode shows the Edit heading and pre-fills every field from the selected profile" name="CreateRuntimeProfileComponent UI &amp; Service edit mode shows the Edit heading and pre-fills every field from the selected profile" time="0.03">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode saves through updateRuntimeProfile and announces the saved profile" name="CreateRuntimeProfileComponent UI &amp; Service edit mode saves through updateRuntimeProfile and announces the saved profile" time="0.033">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode shows the update error, with a fallback message when none is given" name="CreateRuntimeProfileComponent UI &amp; Service edit mode shows the update error, with a fallback message when none is given" time="0.052">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode keeps the Runtime profile name read-only in the runtime configuration drawer" name="CreateRuntimeProfileComponent UI &amp; Service edit mode keeps the Runtime profile name read-only in the runtime configuration drawer" time="0.049">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode shows the Runtime profile name helper text and never updates it when editing Display name in edit mode" name="CreateRuntimeProfileComponent UI &amp; Service edit mode shows the Runtime profile name helper text and never updates it when editing Display name in edit mode" time="0.036">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode opens the Executor and driver drawer with the saved disks and keeps them on Save" name="CreateRuntimeProfileComponent UI &amp; Service edit mode opens the Executor and driver drawer with the saved disks and keeps them on Save" time="0.064">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode lets every section be edited" name="CreateRuntimeProfileComponent UI &amp; Service edit mode lets every section be edited" time="0.026">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode saves edited Session lifecycle and Network and security settings and keeps the rest of the profile" name="CreateRuntimeProfileComponent UI &amp; Service edit mode saves edited Session lifecycle and Network and security settings and keeps the rest of the profile" time="0.158">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode doesn&apos;t save the form&apos;s default network or identity when other Network and security settings change" name="CreateRuntimeProfileComponent UI &amp; Service edit mode doesn&apos;t save the form&apos;s default network or identity when other Network and security settings change" time="0.103">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode diffs the update against the opened profile, not values loaded after the first render" name="CreateRuntimeProfileComponent UI &amp; Service edit mode diffs the update against the opened profile, not values loaded after the first render" time="0.027">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service edit mode leaves every section editable in create mode" name="CreateRuntimeProfileComponent UI &amp; Service edit mode leaves every section editable in create mode" time="0.024">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should provide network, subnetwork, shared VPC, keyRing, and cryptoKey methods on RuntimeProfileService" name="CreateRuntimeProfileComponent UI &amp; Service should provide network, subnetwork, shared VPC, keyRing, and cryptoKey methods on RuntimeProfileService" time="0">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service disables Save in NetworkSecurityEditDrawer when shared network has no available subnetworks" name="CreateRuntimeProfileComponent UI &amp; Service disables Save in NetworkSecurityEditDrawer when shared network has no available subnetworks" time="0.137">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service shows the Shared VPC host project in the option title on drawer open before the shared radio is selected" name="CreateRuntimeProfileComponent UI &amp; Service shows the Shared VPC host project in the option title on drawer open before the shared radio is selected" time="0.076">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service keeps the resolved host project in the title when the shared subnetwork fetch cannot resolve a host" name="CreateRuntimeProfileComponent UI &amp; Service keeps the resolved host project in the title when the shared subnetwork fetch cannot resolve a host" time="0.075">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service does not notify and saves normally when the host project lookup returns no host project while &quot;project&quot; is selected" name="CreateRuntimeProfileComponent UI &amp; Service does not notify and saves normally when the host project lookup returns no host project while &quot;project&quot; is selected" time="0.076">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service does not notify and saves normally when the host project lookup fails while &quot;project&quot; is selected" name="CreateRuntimeProfileComponent UI &amp; Service does not notify and saves normally when the host project lookup fails while &quot;project&quot; is selected" time="0.078">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service validates Autoscaling, SessionLifecycle, and OtherCustomization edit drawers" name="CreateRuntimeProfileComponent UI &amp; Service validates Autoscaling, SessionLifecycle, and OtherCustomization edit drawers" time="0.127">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service keeps Default labels in Session lifecycle until individual values are overridden" name="CreateRuntimeProfileComponent UI &amp; Service keeps Default labels in Session lifecycle until individual values are overridden" time="0.094">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service syncs autoscaling, session lifecycle, spark properties, and labels when initial* props update" name="CreateRuntimeProfileComponent UI &amp; Service syncs autoscaling, session lifecycle, spark properties, and labels when initial* props update" time="0.037">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should calculate runtime pricing estimate DCU values across machine shapes and autoscaling configurations" name="CreateRuntimeProfileComponent UI &amp; Service should calculate runtime pricing estimate DCU values across machine shapes and autoscaling configurations" time="0.001">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service should render RuntimePricingEstimate and update dynamically in CreateRuntimeProfileComponent when executor shape changes" name="CreateRuntimeProfileComponent UI &amp; Service should render RuntimePricingEstimate and update dynamically in CreateRuntimeProfileComponent when executor shape changes" time="0.072">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service displays IP Range in Subnetwork and Shared subnetwork dropdown options while keeping selected value as subnetwork name" name="CreateRuntimeProfileComponent UI &amp; Service displays IP Range in Subnetwork and Shared subnetwork dropdown options while keeping selected value as subnetwork name" time="0.086">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service shows Additional configuration warning banner when default subnetwork is unavailable and handles empty/required Subnetwork states in drawer" name="CreateRuntimeProfileComponent UI &amp; Service shows Additional configuration warning banner when default subnetwork is unavailable and handles empty/required Subnetwork states in drawer" time="0.116">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service renders Service account placeholder matching Network tags and displays loaders while fetching subnetworks and resolving subnetwork URIs" name="CreateRuntimeProfileComponent UI &amp; Service renders Service account placeholder matching Network tags and displays loaders while fetching subnetworks and resolving subnetwork URIs" time="0.05">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service preserves same-name custom VPC and subnetwork without falling back to default when lookup is unavailable or primaryNetwork is explicit" name="CreateRuntimeProfileComponent UI &amp; Service preserves same-name custom VPC and subnetwork without falling back to default when lookup is unavailable or primaryNetwork is explicit" time="0.048">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns shows Key Ring loader while fetching and allows saving in manual mode" name="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns shows Key Ring loader while fetching and allows saving in manual mode" time="0.044">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns disables Key dropdown with helper text until a key ring is selected" name="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns disables Key dropdown with helper text until a key ring is selected" time="0.026">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns shows &quot;No key rings found&quot; when empty and required error on close or blur" name="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns shows &quot;No key rings found&quot; when empty and required error on close or blur" time="0.036">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns marks Key Ring required on blur and clears touched state on mode switch or reopen" name="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns marks Key Ring required on blur and clears touched state on mode switch or reopen" time="0.088">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns shows Key loader on ring selection, auto-selects first key, and handles an empty ring" name="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns shows Key loader on ring selection, auto-selects first key, and handles an empty ring" time="0.084">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns shows load error pointing to manual entry when getKeyRings rejects" name="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns shows load error pointing to manual entry when getKeyRings rejects" time="0.047">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns preserves an existing saved key and shows load error when getCryptoKeys rejects" name="CreateRuntimeProfileComponent UI &amp; Service NetworkSecurityEditDrawer KMS dropdowns preserves an existing saved key and shows load error when getCryptoKeys rejects" time="0.051">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service updates warning message for custom network when switching to a region without that subnetwork and recovers on check errors" name="CreateRuntimeProfileComponent UI &amp; Service updates warning message for custom network when switching to a region without that subnetwork and recovers on check errors" time="0.066">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation keeps the Create button enabled while the background subnetwork check is pending and aborts submit if unavailable" name="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation keeps the Create button enabled while the background subnetwork check is pending and aborts submit if unavailable" time="0.047">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation proceeds with creation once a pending subnetwork check resolves as available" name="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation proceeds with creation once a pending subnetwork check resolves as available" time="0.041">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation pre-fills Region immediately from authApi and starts getSubnetworks in parallel while getRegions is pending" name="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation pre-fills Region immediately from authApi and starts getSubnetworks in parallel while getRegions is pending" time="0.035">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation awaits pending authApi and region load seamlessly when Create is clicked early without flashing a Region error" name="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation awaits pending authApi and region load seamlessly when Create is clicked early without flashing a Region error" time="0.031">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation shows &quot;Region is required.&quot;, disables Create, lists all regions when authApi has no region (including {}), and enables Create after selection" name="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation shows &quot;Region is required.&quot;, disables Create, lists all regions when authApi has no region (including {}), and enables Create after selection" time="0.039">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation aborts early submit and shows &quot;Region is required.&quot; with valid regions when authApi region is not in getRegions" name="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation aborts early submit and shows &quot;Region is required.&quot; with valid regions when authApi region is not in getRegions" time="0.038">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation does not select Region or check subnetworks when credentials report login_error or config_error even if getRegions returns a match" name="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation does not select Region or check subnetworks when credentials report login_error or config_error even if getRegions returns a match" time="0.021">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation disables Create and shows &quot;Region is required.&quot; when authApi has no region and getRegions fails" name="CreateRuntimeProfileComponent UI &amp; Service Create button loading and Region validation disables Create and shows &quot;Region is required.&quot; when authApi has no region and getRegions fails" time="0.02">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service syncs Display name to Runtime profile name in create mode and validates alphanumeric requirement" name="CreateRuntimeProfileComponent UI &amp; Service syncs Display name to Runtime profile name in create mode and validates alphanumeric requirement" time="0.085">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service permanently detaches Runtime profile name after editing it in Runtime configuration drawer, while keeping sync when unchanged" name="CreateRuntimeProfileComponent UI &amp; Service permanently detaches Runtime profile name after editing it in Runtime configuration drawer, while keeping sync when unchanged" time="0.159">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service clears the alphanumeric Display name error immediately after saving a custom Runtime profile name in the drawer" name="CreateRuntimeProfileComponent UI &amp; Service clears the alphanumeric Display name error immediately after saving a custom Runtime profile name in the drawer" time="0.075">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service shows the API Not Enabled popup and disables Create on a 403" name="CreateRuntimeProfileComponent UI &amp; Service shows the API Not Enabled popup and disables Create on a 403" time="0.026">
+    </testcase>
+    <testcase classname="CreateRuntimeProfileComponent UI &amp; Service shows the Sign in with Google button instead of the form when credentials are revoked" name="CreateRuntimeProfileComponent UI &amp; Service shows the Sign in with Google button instead of the form when credentials are revoked" time="0.018">
+    </testcase>
+  </testsuite>
+</testsuites>
