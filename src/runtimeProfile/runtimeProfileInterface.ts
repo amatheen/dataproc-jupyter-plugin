@@ -331,11 +331,18 @@ export interface ISharedVpcSubnetworksResult {
   subnetworks: SubnetworkOption[];
 }
 
+export interface ICreateStorageBucketRequest {
+  name: string;
+}
+
 export interface IRuntimeProfileService {
   getRegions(projectId?: string): Promise<IRegionOption[]>;
   getStorageBuckets?(projectId?: string): Promise<string[]>;
   getBucketObjects?(bucketName: string): Promise<string[]>;
-  createStorageBucket?(bucketName: string, projectId?: string): Promise<string>;
+  createStorageBucket?(
+    request: ICreateStorageBucketRequest,
+    projectId?: string
+  ): Promise<string>;
   getMachineTypes?(
     category?: ExecutorCategoryType
   ): Promise<IMachineTypeOption[]>;

@@ -48,6 +48,92 @@ describe('RuntimeProfileService', () => {
     jest.clearAllMocks();
   });
 
+  describe('createStorageBucket', () => {
+    const service = new RuntimeProfileService(false);
+    const request = { name: 'runtime-staging-test' };
+    beforeEach(() => {
+      (authApi as jest.Mock).mockResolvedValue({
+        project_id: 'test-project',
+        access_token: 'test-token'
+      });
+    });
+
+    it('inserts once in the authenticated project and returns the confirmed name', async () => {
+      (loggedFetch as jest.Mock).mockResolvedValueOnce({
+        ok: true,
+        json: async () => request
+      });
+      await expect(service.createStorageBucket(request)).resolves.toBe(
+        request.name
+      );
+      expect(loggedFetch).toHaveBeenCalledTimes(1);
+      expect(loggedFetch).toHaveBeenCalledWith(
+        'https://storage.googleapis.com/storage/v1/b?project=test-project',
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify(request),
+          headers: expect.objectContaining({
+            Authorization: 'Bearer test-token'
+          })
+        })
+      );
+    });
+
+    it.each([
+      undefined,
+      { project_id: 'test' },
+      { access_token: 'test-token' }
+    ])(
+      'rejects incomplete credentials without an insert: %p',
+      async credentials => {
+        (authApi as jest.Mock).mockResolvedValueOnce(credentials);
+        await expect(service.createStorageBucket(request)).rejects.toThrow(
+          'Authentication failed'
+        );
+        expect(loggedFetch).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each([
+      [403, 'Failed to create bucket'],
+      [409, 'That bucket name is taken. Try another.']
+    ] as const)(
+      'rejects HTTP %i even if the response includes the name',
+      async (status, message) => {
+        (loggedFetch as jest.Mock).mockResolvedValueOnce({
+          ok: false,
+          status,
+          json: async () => request
+        });
+        await expect(service.createStorageBucket(request)).rejects.toThrow(
+          message
+        );
+        expect(loggedFetch).toHaveBeenCalledTimes(1);
+      }
+    );
+
+    it.each([{}, { name: 'other-bucket' }, null])(
+      'rejects unconfirmed success: %p',
+      async result => {
+        (loggedFetch as jest.Mock).mockResolvedValueOnce({
+          ok: true,
+          json: async () => result
+        });
+        await expect(service.createStorageBucket(request)).rejects.toThrow(
+          'Could not confirm'
+        );
+      }
+    );
+
+    it('does not retry a timed out insert', async () => {
+      (loggedFetch as jest.Mock).mockRejectedValueOnce(new Error('Timeout'));
+      await expect(service.createStorageBucket(request)).rejects.toThrow(
+        'Check the bucket list before retrying'
+      );
+      expect(loggedFetch).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('fetchRuntimeProfiles', () => {
     it('fetches profiles successfully via authenticatedFetch to sessionTemplates', async () => {
       const mockData = {

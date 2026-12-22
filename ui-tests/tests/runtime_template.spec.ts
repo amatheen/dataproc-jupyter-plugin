@@ -18,6 +18,59 @@
 import { test, expect } from '@jupyterlab/galata';
 
 test.describe('Runtime Profile UI', () => {
+  test('Runtime configuration - create and select a staging bucket', async ({
+    page
+  }) => {
+    const bucket = 'runtime-staging-test';
+    const inserts: unknown[] = [];
+    // Exercise the real drawer and serializer without provisioning resources in CI.
+    await page.route('**/b?project=*', async route => {
+      const request = route.request();
+      if (request.method() === 'POST') {
+        inserts.push(request.postDataJSON());
+        await route.fulfill({ json: { name: bucket } });
+      } else {
+        await route.fulfill({ json: { items: [] } });
+      }
+    });
+    await page
+      .locator('.jp-LauncherCard', { hasText: 'Create Runtime Profile' })
+      .click();
+    const button = (name: string) =>
+      page.getByRole('button', { name, exact: true });
+    await page
+      .getByRole('button', { name: /^Additional configuration/ })
+      .click();
+    await button('Edit Runtime configuration').click();
+    await button('Browse').click();
+    await expect(
+      page.getByText('Select bucket', { exact: true })
+    ).toBeVisible();
+    // Match the temporary build flag until bucket creation is released.
+    if (process.env.TEST_BUCKET_CREATION !== 'true') {
+      await expect(button('Create bucket')).toHaveCount(0);
+      test.skip(
+        true,
+        'Creation requires an enabled build and TEST_BUCKET_CREATION=true.'
+      );
+    }
+    await button('Create bucket').click();
+    await page.getByLabel('Bucket name').fill('invalid bucket!');
+    await expect(button('Create')).toBeDisabled();
+    await page.getByLabel('Bucket name').fill(bucket);
+    await button('Create').click();
+    await expect(
+      page.getByRole('option', { selected: true }).filter({ hasText: bucket })
+    ).toBeVisible();
+    expect(inserts).toEqual([{ name: bucket }]);
+    await button('Select').click();
+    await expect(
+      page.locator('#edit-cloud-storage-staging-bucket')
+    ).toHaveValue(bucket);
+    await button('Save').click();
+    await expect(page.getByText(bucket, { exact: true })).toBeVisible();
+  });
+
   test('Create Runtime Profile - Add Label Input Focus', async ({ page }) => {
     // Wait for the launcher to be visible
     await page.locator('.jp-Launcher-body').waitFor();

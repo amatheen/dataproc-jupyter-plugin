@@ -37,6 +37,7 @@ import {
   TextField,
   Tooltip
 } from '@mui/material';
+import { CreateBucketDrawer } from './createBucketDrawer';
 import { EditDrawer } from '../controls/EditDrawer';
 import {
   DEFAULT_HDD_DISK_SIZE,
@@ -121,7 +122,9 @@ import {
   DEFAULT_MAX_SESSION_TIME_DISPLAY,
   DEFAULT_MAX_SESSION_TIME_QUANTITY,
   DEFAULT_MAX_SESSION_TIME_UNIT,
-  DEFAULT_MIN_EXECUTORS
+  DEFAULT_MIN_EXECUTORS,
+  ENABLE_BUCKET_CREATION,
+  VALID_BUCKET_NAME_REGEX
 } from './runtimeProfileConstants';
 import { authApi } from '../utils/utils';
 import { getConsoleUrl } from '../utils/consoleUrl';
@@ -138,7 +141,6 @@ export const RUNTIME_VERSION_OPTIONS: string[] = [
 const DEFAULT_RUNTIME_VERSION = '2.3 LTS (Spark 3.5, Java 17, Scala 2.13)';
 
 export const RUNTIME_PROFILE_NAME_REGEX = /^[a-z0-9][a-z0-9-]{2,61}[a-z0-9]$/;
-export const VALID_BUCKET_NAME_REGEX = /^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/;
 export const RUNTIME_PROFILE_REQUIRED_ERROR =
   'Runtime profile name is required.';
 export const RUNTIME_PROFILE_FORMAT_ERROR =
@@ -215,6 +217,18 @@ export const ExternalLinkIcon: React.FC = () => (
     aria-hidden="true"
   >
     <path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z" />
+  </svg>
+);
+
+const CreateBucketIcon: React.FC = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M3 6h18v2l-2 12H5L3 8V6zm8 4v3H8v2h3v3h2v-3h3v-2h-3v-3h-2zM7 3h10v2H7V3z" />
   </svg>
 );
 
@@ -302,11 +316,6 @@ export const SelectBucketEditDrawer: React.FC<ISelectBucketEditDrawerProps> = ({
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isCreateBucketOpen, setIsCreateBucketOpen] = useState<boolean>(false);
-  const [newBucketName, setNewBucketName] = useState<string>('');
-  const [expandBucketLabels, setExpandBucketLabels] = useState<boolean>(false);
-  const [isCreatingBucket, setIsCreatingBucket] = useState<boolean>(false);
-  const [createBucketError, setCreateBucketError] = useState<string>('');
-
   const isMountedRef = React.useRef(true);
   const activeBucketRef = React.useRef<string | null>(null);
 
@@ -321,6 +330,8 @@ export const SelectBucketEditDrawer: React.FC<ISelectBucketEditDrawerProps> = ({
     if (!open) {
       return;
     }
+    setIsCreateBucketOpen(false);
+    setBuckets([]);
     setSelectedBucket(
       initialBucket && initialBucket !== 'Auto'
         ? initialBucket.replace(/^gs:\/\//, '')
@@ -340,13 +351,11 @@ export const SelectBucketEditDrawer: React.FC<ISelectBucketEditDrawerProps> = ({
       try {
         const fetchedBuckets = await service.getStorageBuckets();
         if (isMounted) {
-          setBuckets(fetchedBuckets);
+          // A bucket created while this list was loading may not be in the response.
+          setBuckets(prev => Array.from(new Set([...prev, ...fetchedBuckets])));
         }
       } catch (err) {
         console.error('Failed to load Cloud Storage buckets:', err);
-        if (isMounted) {
-          setBuckets([]);
-        }
       } finally {
         if (isMounted) {
           setIsLoadingBuckets(false);
@@ -507,6 +516,17 @@ export const SelectBucketEditDrawer: React.FC<ISelectBucketEditDrawerProps> = ({
             )}
           </div>
 
+          {ENABLE_BUCKET_CREATION && (
+            <button
+              type="button"
+              id="bucket-browser-create-btn"
+              className="bucket-browser-icon-btn"
+              aria-label="Create bucket"
+              onClick={() => setIsCreateBucketOpen(true)}
+            >
+              <CreateBucketIcon />
+            </button>
+          )}
           <button
             type="button"
             id="bucket-browser-search-btn"
@@ -615,206 +635,23 @@ export const SelectBucketEditDrawer: React.FC<ISelectBucketEditDrawerProps> = ({
         </div>
       </EditDrawer>
 
-      <EditDrawer
-        open={isCreateBucketOpen}
-        title="Create a bucket"
-        saveLabel="Create"
-        cancelLabel="Cancel"
-        isSaveDisabled={!newBucketName.trim() || isCreatingBucket}
-        onClose={() => setIsCreateBucketOpen(false)}
-        onSave={async () => {
-          const trimmed = newBucketName.trim();
-          if (!trimmed) {
-            return;
-          }
-          setIsCreatingBucket(true);
-          setCreateBucketError('');
-          try {
-            const createdName = service?.createStorageBucket
-              ? await service.createStorageBucket(trimmed)
-              : trimmed;
-            setBuckets(prev =>
-              prev.includes(createdName) ? prev : [createdName, ...prev]
-            );
-            setSelectedBucket(createdName);
-            setCurrentBucket(null);
+      {open && isCreateBucketOpen && (
+        <CreateBucketDrawer
+          externalLinkIcon={<ExternalLinkIcon />}
+          fieldErrorIcon={<FieldErrorIcon />}
+          service={service}
+          onClose={() => setIsCreateBucketOpen(false)}
+          onCreated={name => {
+            handleBackToBuckets();
+            setIsSearching(false);
+            setSearchQuery('');
+            setBuckets(prev => (prev.includes(name) ? prev : [name, ...prev]));
+            setIsLoadingBuckets(false);
+            setSelectedBucket(name);
             setIsCreateBucketOpen(false);
-          } catch (err: any) {
-            setCreateBucketError(
-              err?.message || 'Failed to create Cloud Storage bucket.'
-            );
-          } finally {
-            setIsCreatingBucket(false);
-          }
-        }}
-      >
-        <div className="create-bucket-steps">
-          {/* Step 1: Get started */}
-          <div className="create-bucket-step">
-            <div className="create-bucket-step-header">
-              <span className="create-bucket-step-dot active" />
-              <span className="create-bucket-step-title">Get started</span>
-            </div>
-            <div className="create-bucket-step-body">
-              <div className="create-bucket-subtitle">
-                Pick a <strong>globally unique</strong>, permanent name.{' '}
-                <span
-                  role="button"
-                  tabIndex={0}
-                  className="section-detail-link"
-                  onClick={() =>
-                    window.open(
-                      'https://cloud.google.com/storage/docs/buckets#naming',
-                      '_blank',
-                      'noopener,noreferrer'
-                    )
-                  }
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      window.open(
-                        'https://cloud.google.com/storage/docs/buckets#naming',
-                        '_blank',
-                        'noopener,noreferrer'
-                      );
-                    }
-                  }}
-                >
-                  Naming guidelines &#8599;
-                </span>
-              </div>
-
-              <TextField
-                id="create-bucket-name-input"
-                placeholder="Ex. 'example', 'example_bucket-1', or 'example.com'"
-                value={newBucketName}
-                onChange={e => {
-                  setNewBucketName(e.target.value);
-                  if (createBucketError) {
-                    setCreateBucketError('');
-                  }
-                }}
-                variant="outlined"
-                size="small"
-                fullWidth
-                error={Boolean(createBucketError)}
-                helperText={createBucketError}
-              />
-              <div className="create-bucket-tip">
-                Tip: Don&apos;t include any sensitive information
-              </div>
-
-              <div
-                className="create-bucket-labels-header"
-                role="button"
-                tabIndex={0}
-                onClick={() => setExpandBucketLabels(prev => !prev)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setExpandBucketLabels(prev => !prev);
-                  }
-                }}
-              >
-                <span>Labels (optional)</span>
-                <span>{expandBucketLabels ? '▴' : '▾'}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Step 2: Choose where to store your data */}
-          <div className="create-bucket-step">
-            <div className="create-bucket-step-header">
-              <span className="create-bucket-step-dot" />
-              <span className="create-bucket-step-title">
-                Choose where to store your data
-              </span>
-            </div>
-            <div className="create-bucket-step-body">
-              <div className="create-bucket-summary-line">
-                <strong>Location:</strong> us (multiple regions in United
-                States)
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Location type:</strong> Multi-region
-              </div>
-            </div>
-          </div>
-
-          {/* Step 3: Choose how to store your data */}
-          <div className="create-bucket-step">
-            <div className="create-bucket-step-header">
-              <span className="create-bucket-step-dot" />
-              <span className="create-bucket-step-title">
-                Choose how to store your data
-              </span>
-            </div>
-            <div className="create-bucket-step-body">
-              <div className="create-bucket-summary-line">
-                <strong>Default storage class:</strong> Standard
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Hierarchical namespace:</strong> Disabled
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Rapid Cache:</strong> Disabled
-              </div>
-            </div>
-          </div>
-
-          {/* Step 4: Choose how to control access to objects */}
-          <div className="create-bucket-step">
-            <div className="create-bucket-step-header">
-              <span className="create-bucket-step-dot" />
-              <span className="create-bucket-step-title">
-                Choose how to control access to objects
-              </span>
-            </div>
-            <div className="create-bucket-step-body">
-              <div className="create-bucket-summary-line">
-                <strong>Public access prevention:</strong> On
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Access control:</strong> Uniform
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>IP filtering:</strong> Not configured
-              </div>
-            </div>
-          </div>
-
-          {/* Step 5: Choose how to protect object data */}
-          <div className="create-bucket-step">
-            <div className="create-bucket-step-header">
-              <span className="create-bucket-step-dot" />
-              <span className="create-bucket-step-title">
-                Choose how to protect object data
-              </span>
-            </div>
-            <div className="create-bucket-step-body">
-              <div className="create-bucket-summary-line">
-                <strong>Soft delete policy:</strong> Default
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Object versioning:</strong> Disabled
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Bucket retention policy:</strong> Disabled
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Object retention:</strong> Disabled
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Encryption type:</strong> Google-managed
-              </div>
-              <div className="create-bucket-summary-line">
-                <strong>Allowed encryption rules:</strong> Google-managed and
-                Cloud KMS
-              </div>
-            </div>
-          </div>
-        </div>
-      </EditDrawer>
+          }}
+        />
+      )}
     </>
   );
 };

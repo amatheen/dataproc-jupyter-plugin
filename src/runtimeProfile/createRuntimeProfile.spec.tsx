@@ -41,6 +41,7 @@ jest.mock('../utils/utils', () => ({
   authApi: jest.fn().mockResolvedValue({ region_id: 'us-central1' })
 }));
 
+import * as runtimeConstants from './runtimeProfileConstants';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import ReactDOMServer from 'react-dom/server';
@@ -83,6 +84,7 @@ import {
 } from './runtimeProfileService';
 import { IRuntimeProfileTemplate } from './runtimeProfileListMapper';
 import {
+  mapRuntimeProfileToSessionTemplate,
   mapRuntimeProfileToSessionTemplateUpdate,
   mapSessionTemplateToFormValues
 } from './runtimeProfileMapper';
@@ -1624,10 +1626,220 @@ describe('CreateRuntimeProfileComponent UI & Service', () => {
       '#bucket-search-input'
     ) as HTMLInputElement;
     expect(searchInput).not.toBeNull();
-
     expect(
       document.body.querySelector('#bucket-browser-create-btn')
     ).toBeNull();
+  });
+
+  describe('bucket creation', () => {
+    const name = 'runtime-staging-test';
+    const staging = '#edit-cloud-storage-staging-bucket';
+    const createButton = 'button[aria-label="Create bucket"]';
+    const element = (selector: string) =>
+      document.body.querySelector<HTMLElement>(selector)!;
+    const click = (selector: string) =>
+      act(async () => {
+        element(selector).click();
+      });
+    const footer = (label: string) =>
+      Array.from(
+        document.body.querySelectorAll<HTMLButtonElement>(
+          '.edit-drawer-footer button'
+        )
+      ).find(button => button.textContent === label)!;
+    const setName = (value: string) =>
+      act(async () => {
+        const input = element('#create-bucket-name-input');
+        Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          'value'
+        )?.set?.call(input, value);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    const open = async (profile?: IRuntimeProfileTemplate) => {
+      await act(async () => {
+        root.render(
+          <CreateRuntimeProfileComponent
+            service={mockService}
+            mode={profile ? 'edit' : 'create'}
+            profile={profile}
+          />
+        );
+      });
+      await expandAdditionalConfig();
+      await click('[aria-label="Edit Runtime configuration"]');
+      await click('.edit-drawer-browse-btn');
+      await click(createButton);
+    };
+
+    beforeEach(() => {
+      jest.replaceProperty(runtimeConstants, 'ENABLE_BUCKET_CREATION', true);
+      jest.spyOn(mockService, 'getStorageBuckets').mockResolvedValue([]);
+    });
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('opens Create bucket from Runtime configuration and blocks invalid names', async () => {
+      const insert = jest.spyOn(mockService, 'createStorageBucket');
+      await open();
+      expect(
+        element('.create-bucket-subtitle a .edit-drawer-external-link-icon')
+      ).not.toBeNull();
+      expect(
+        element('#create-bucket-name-input').getAttribute('placeholder')
+      ).toBe('Ex. ‘example’, ‘example_bucket-1’, or ‘example.com’');
+      expect(document.body.textContent).toContain(
+        'Tip: Don’t include any sensitive information'
+      );
+      expect(element('#create-bucket-name-input').getAttribute('placeholder')).toBe(
+        'Ex. ‘example’, ‘example_bucket-1’, or ‘example.com’'
+      );
+      expect(document.body.textContent).toContain('Tip: Don’t include any sensitive information');
+      await setName('invalid bucket!');
+      expect(footer('Create').disabled).toBe(true);
+      footer('Create').click();
+      expect(insert).not.toHaveBeenCalled();
+    });
+
+    it.each(['create', 'edit'])(
+      'persists the confirmed bucket in %s mode despite a late list response',
+      async mode => {
+        let finishList!: (names: string[]) => void;
+        jest
+          .mocked(mockService.getStorageBuckets)
+          .mockResolvedValueOnce([])
+          .mockReturnValueOnce(
+            new Promise(resolve => {
+              finishList = resolve;
+            })
+          );
+        const insert = jest
+          .spyOn(mockService, 'createStorageBucket')
+          .mockResolvedValue(name);
+        const create = jest
+          .spyOn(mockService, 'createRuntimeProfile')
+          .mockResolvedValue({ displayName: 'created', region: 'us-central1' });
+        const profile = {
+          name: 'projects/test/locations/us-central1/sessionTemplates/sample-profile',
+          jupyterSession: { displayName: 'Sample Profile', kernel: 'PYTHON' }
+        };
+        const update = jest
+          .spyOn(mockService, 'updateRuntimeProfile')
+          .mockResolvedValue(profile);
+        await open(mode === 'edit' ? profile : undefined);
+        await setName('  ' + name + '  ');
+        await act(async () => {
+          const submit = footer('Create');
+          submit.click();
+          submit.click();
+        });
+        expect(insert).toHaveBeenCalledTimes(1);
+        expect(insert).toHaveBeenCalledWith({ name });
+        await act(async () => {
+          finishList(['other-bucket']);
+        });
+        expect(
+          element('[role="option"][aria-selected="true"]').textContent
+        ).toBe(name);
+        await act(async () => {
+          footer('Select').click();
+        });
+        expect((element(staging) as HTMLInputElement).value).toBe(name);
+        await act(async () => {
+          footer('Save').click();
+        });
+        expect(getFieldValue('Cloud storage staging bucket')).toBe(name);
+        await click('button[type="submit"]');
+        const saved =
+          mode === 'edit'
+            ? mapRuntimeProfileToSessionTemplateUpdate(
+                update.mock.calls[0][1],
+                update.mock.calls[0][2],
+                profile
+              )
+            : mapRuntimeProfileToSessionTemplate(
+                create.mock.calls[0][0],
+                'test',
+                'us-central1'
+              );
+        expect(saved.environmentConfig?.executionConfig?.stagingBucket).toBe(
+          name
+        );
+        await act(async () => {
+          root.render(
+            <CreateRuntimeProfileComponent
+              key="reopen"
+              service={mockService}
+              mode="edit"
+              profile={saved as IRuntimeProfileTemplate}
+            />
+          );
+        });
+        await expandAdditionalConfig();
+        expect(getFieldValue('Cloud storage staging bucket')).toBe(name);
+      }
+    );
+
+    it('does not apply a response after Cancel and reopen', async () => {
+      let finish!: (name: string) => void;
+      jest.spyOn(mockService, 'createStorageBucket').mockReturnValue(
+        new Promise(resolve => {
+          finish = resolve;
+        })
+      );
+      await open();
+      await setName(name);
+      await act(async () => {
+        footer('Create').click();
+      });
+      expect(footer('Creating…').disabled).toBe(true);
+      await act(async () => {
+        footer('Creating…')
+          .closest('.edit-drawer-footer')!
+          .querySelector<HTMLButtonElement>('.job-cancel-button-style')!
+          .click();
+      });
+      await click(createButton);
+      await act(async () => {
+        finish(name);
+      });
+      expect(
+        (element('#create-bucket-name-input') as HTMLInputElement).value
+      ).toBe('');
+      expect(footer('Select').disabled).toBe(true);
+    });
+
+    it('disables creation when the service is unavailable', async () => {
+      Object.defineProperty(mockService, 'createStorageBucket', {
+        value: undefined
+      });
+      await open();
+      await setName(name);
+      expect(footer('Create').disabled).toBe(true);
+      expect(document.body.textContent).toContain(
+        'Bucket creation is unavailable.'
+      );
+    });
+
+    it('keeps the draft and selection unchanged on failure', async () => {
+      const conflict = 'That bucket name is taken. Try another.';
+      jest
+        .spyOn(mockService, 'createStorageBucket')
+        .mockRejectedValue(new Error(conflict));
+      await open();
+      await setName(name);
+      await act(async () => {
+        footer('Create').click();
+      });
+      const alert = element('.create-bucket-step-body [role="alert"]');
+      expect(alert.textContent).toBe(conflict);
+      expect(alert.querySelector('.edit-drawer-error-icon svg')).not.toBeNull();
+      expect(
+        (element('#create-bucket-name-input') as HTMLInputElement).value
+      ).toBe(name);
+      expect(footer('Select').disabled).toBe(true);
+    });
   });
 
   it('validates Runtime profile name and Cloud Storage Staging bucket in RuntimeEnvironmentEditDrawer', async () => {

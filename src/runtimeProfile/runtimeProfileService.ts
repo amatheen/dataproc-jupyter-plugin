@@ -26,6 +26,7 @@ import { authApi, authenticatedFetch, loggedFetch } from '../utils/utils';
 import { LOG_LEVEL, safeLog } from '../utils/loggingService';
 import {
   ICreateRuntimeProfilePayload,
+  ICreateStorageBucketRequest,
   IRegionOption,
   IRuntimeProfile,
   IRuntimeProfileService,
@@ -373,12 +374,16 @@ export class RuntimeProfileService implements IRuntimeProfileService {
    * Creates a new Cloud Storage bucket in the project.
    */
   async createStorageBucket(
-    bucketName: string,
+    request: ICreateStorageBucketRequest,
     projectId?: string
   ): Promise<string> {
-    const trimmedName = bucketName.trim();
+    const trimmedName = request.name.trim();
+    const unconfirmed =
+      'Could not confirm bucket creation. Check the bucket list before retrying.';
     if (this.useMock) {
-      return trimmedName;
+      throw new Error(
+        'Bucket creation requires a live Cloud Storage connection.'
+      );
     }
 
     const credentials = await authApi().catch(() => undefined);
@@ -399,7 +404,13 @@ export class RuntimeProfileService implements IRuntimeProfileService {
         },
         body: JSON.stringify({ name: trimmedName })
       }
-    );
+    ).catch(() => {
+      // A lost response does not mean the insert failed. Never replay it automatically.
+      throw new Error(unconfirmed);
+    });
+    if (response.status === 409) {
+      throw new Error('That bucket name is taken. Try another.');
+    }
     const result = await response.json().catch(() => null);
     if (!response.ok || result?.error) {
       throw new Error(
@@ -408,7 +419,10 @@ export class RuntimeProfileService implements IRuntimeProfileService {
       );
     }
 
-    return result?.name || trimmedName;
+    if (result?.name !== trimmedName) {
+      throw new Error(unconfirmed);
+    }
+    return result.name;
   }
 
   /**

@@ -24,6 +24,10 @@ import {
 import { IMachineTypeOption } from './runtimeProfileInterface';
 import { normalizeMachineTypeName } from './runtimeProfileMapper';
 
+// TODO: Remove this temporary gate before production rollout, after all bucket steps are verified.
+export const ENABLE_BUCKET_CREATION: boolean = true;//for testing only, remove before production rollout
+export const VALID_BUCKET_NAME_REGEX = /^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/;
+
 /** Compute tier constant for Premium. */
 export const TIER_PREMIUM = 'PREMIUM';
 /** Compute tier constant for Standard. */
